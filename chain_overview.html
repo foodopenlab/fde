@@ -1,0 +1,602 @@
+<title>IT 문의 처리 프롬프트 체인</title>
+<style>
+  :root {
+    --ground: #eef1f4;
+    --surface: #ffffff;
+    --surface-2: #f7f9fa;
+    --ink: #16202b;
+    --ink-soft: #46586a;
+    --ink-faint: #7c8c9b;
+    --rule: #d3dbe2;
+    --rule-soft: #e4eaef;
+    --accent: #0c6d77;
+    --s1: #25628f;
+    --s2: #0c6d77;
+    --s3: #8a5a12;
+    --ok: #1f7a4d;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+
+    --fs-xs: 0.72rem;
+    --fs-sm: 0.84rem;
+    --fs-base: 0.95rem;
+    --fs-lg: 1.1rem;
+    --fs-xl: 1.45rem;
+    --fs-2xl: 2.1rem;
+
+    --sp-1: 0.35rem;
+    --sp-2: 0.65rem;
+    --sp-3: 1rem;
+    --sp-4: 1.5rem;
+    --sp-5: 2.25rem;
+    --sp-6: 3.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0e151d;
+      --surface: #161f29;
+      --surface-2: #1b2631;
+      --ink: #e4ecf2;
+      --ink-soft: #a7b8c6;
+      --ink-faint: #76889a;
+      --rule: #2b3a48;
+      --rule-soft: #22303c;
+      --accent: #4fc3cc;
+      --s1: #79b2dd;
+      --s2: #4fc3cc;
+      --s3: #d9a65c;
+      --ok: #5cc48c;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0e151d;
+    --surface: #161f29;
+    --surface-2: #1b2631;
+    --ink: #e4ecf2;
+    --ink-soft: #a7b8c6;
+    --ink-faint: #76889a;
+    --rule: #2b3a48;
+    --rule-soft: #22303c;
+    --accent: #4fc3cc;
+    --s1: #79b2dd;
+    --s2: #4fc3cc;
+    --s3: #d9a65c;
+    --ok: #5cc48c;
+  }
+
+  :root[data-theme="light"] {
+    --ground: #eef1f4;
+    --surface: #ffffff;
+    --surface-2: #f7f9fa;
+    --ink: #16202b;
+    --ink-soft: #46586a;
+    --ink-faint: #7c8c9b;
+    --rule: #d3dbe2;
+    --rule-soft: #e4eaef;
+    --accent: #0c6d77;
+    --s1: #25628f;
+    --s2: #0c6d77;
+    --s3: #8a5a12;
+    --ok: #1f7a4d;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: var(--sp-6) var(--sp-4) var(--sp-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  h1 {
+    font-size: var(--fs-2xl);
+    line-height: 1.2;
+    margin: var(--sp-2) 0 var(--sp-3);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 var(--sp-3);
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lede {
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 38rem;
+  }
+
+  /* ---- 체인 요약 바 ---- */
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+  }
+  .summary b {
+    padding: 0.2em 0.6em;
+    border-radius: 2px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    font-weight: 600;
+  }
+  .summary b:nth-of-type(1) { color: var(--s1); border-color: var(--s1); }
+  .summary b:nth-of-type(2) { color: var(--s2); border-color: var(--s2); }
+  .summary b:nth-of-type(3) { color: var(--s3); border-color: var(--s3); }
+  .summary span { color: var(--ink-faint); }
+
+  /* ---- 파이프라인 ---- */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--hue);
+    border-radius: 3px;
+    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  }
+  .stage[data-s="1"] { --hue: var(--s1); }
+  .stage[data-s="2"] { --hue: var(--s2); }
+  .stage[data-s="3"] { --hue: var(--s3); }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-3);
+    padding-bottom: var(--sp-3);
+    border-bottom: 1px dashed var(--rule-soft);
+  }
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: var(--hue);
+    font-weight: 700;
+  }
+  .stage-head h3 {
+    margin: 0;
+    font-size: var(--fs-lg);
+    letter-spacing: -0.01em;
+  }
+  .file {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--ink-faint);
+    margin-left: auto;
+  }
+
+  .io {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3) 0;
+  }
+  .io-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    min-width: 4.5rem;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    padding: 0.25em 0.55em;
+    border-radius: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .chip.from { border-color: var(--hue); color: var(--hue); }
+
+  /* 프롬프트 해부도 */
+  .anatomy {
+    margin: var(--sp-2) 0;
+    padding: var(--sp-3);
+    background: var(--surface-2);
+    border: 1px solid var(--rule-soft);
+    border-radius: 3px;
+  }
+  .anatomy > .io-label { display: block; margin-bottom: var(--sp-2); }
+  .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+  .parts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2);
+    padding: 0.4rem var(--sp-2);
+    background: var(--surface);
+    border-left: 2px solid var(--rule);
+    font-size: var(--fs-sm);
+  }
+  .parts li[data-key="1"] { border-left-color: var(--hue); }
+  .parts .pname { font-weight: 600; }
+  .parts .pdesc { color: var(--ink-soft); font-size: var(--fs-xs); }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-left: auto;
+    white-space: nowrap;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.1em 0.4em;
+  }
+
+  /* 단계 사이 전달 payload */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) 0 var(--sp-2) var(--sp-4);
+    position: relative;
+  }
+  .flow::before {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--rule), var(--accent));
+  }
+  .flow-arrow {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: var(--fs-sm);
+  }
+  .payload {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    padding: 0.3em 0.6em;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    color: var(--accent);
+    background: var(--surface);
+  }
+  .payload-note { font-size: var(--fs-xs); color: var(--ink-faint); }
+
+  /* ---- 매트릭스 ---- */
+  .scroller { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+  caption {
+    caption-side: bottom;
+    text-align: left;
+    font-size: var(--fs-xs);
+    color: var(--ink-faint);
+    padding-top: var(--sp-2);
+  }
+  th, td {
+    padding: 0.55rem var(--sp-2);
+    border-bottom: 1px solid var(--rule-soft);
+    text-align: left;
+  }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tbody th { font-weight: 500; }
+  td.mark { text-align: center; font-family: var(--font-mono); width: 5.5rem; }
+  .yes { color: var(--ok); font-weight: 700; }
+  .no { color: var(--ink-faint); }
+
+  /* ---- 수치 ---- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .stat { background: var(--surface); padding: var(--sp-3); }
+  .stat .k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .stat .v {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xl);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    margin-top: 0.15em;
+  }
+  .stat .v.good { color: var(--ok); }
+  .stat .n { font-size: var(--fs-xs); color: var(--ink-soft); }
+
+  .note {
+    border-left: 2px solid var(--s3);
+    padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+    color: var(--ink-soft);
+    font-size: var(--fs-sm);
+  }
+  .note strong { color: var(--ink); }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    padding: 0.1em 0.3em;
+  }
+
+  @media (max-width: 34rem) {
+    .wrap { padding: var(--sp-5) var(--sp-3); gap: var(--sp-5); }
+    .file { margin-left: 0; }
+    .io-label { min-width: 100%; }
+    .tag { margin-left: 0; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Prompt Chain · Haiku 5.5</p>
+    <h1>IT 문의 처리 프롬프트 체인</h1>
+    <p class="lede">
+      하나의 IT 문의를 세 번에 걸쳐 처리합니다. 각 단계는 앞 단계의 출력을
+      입력으로 받아, 혼자서는 알 수 없는 맥락을 넘겨받습니다.
+    </p>
+    <div class="summary">
+      <b>분류</b><span>→</span><b>추출</b><span>→</span><b>채점</b>
+      <span>· 3 API 호출 · 단계마다 마크다운 5섹션 출력</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>파이프라인</h2>
+    <div class="pipeline">
+
+      <article class="stage" data-s="1">
+        <div class="stage-head">
+          <span class="stage-num">STAGE 1</span>
+          <h3>문의 분류</h3>
+          <code class="file">llm_cls_v2.py</code>
+        </div>
+
+        <div class="io">
+          <span class="io-label">입력</span>
+          <span class="chip">&lt;문의&gt;</span>
+        </div>
+
+        <div class="anatomy">
+          <span class="io-label">시스템 프롬프트 구조</span>
+          <ol class="parts">
+            <li><span class="pname">역할 + 대상 고정</span><span class="pdesc">문의는 분류 대상이지 요청이 아님</span><span class="tag">역할 고정</span></li>
+            <li><span class="pname">카테고리 정의 4개</span><span class="pdesc">장애 · 권한 · 사용법 · 기타</span><span class="tag">스키마</span></li>
+            <li data-key="1"><span class="pname">빈값 제약</span><span class="pdesc">근거 인용 불가 + 요청 특정 불가, 두 조건 동시</span><span class="tag">제약조건</span></li>
+            <li><span class="pname">경합 우선순위</span><span class="pdesc">목적이 권한 취득이면 권한, 조작법이면 사용법</span><span class="tag">타이브레이크</span></li>
+            <li><span class="pname">출력 형식 5섹션</span><span class="pdesc">요청 파악 → 근거 인용 → 후보 검토 → 제약 점검 → 분류</span><span class="tag">CoT · 마크다운</span></li>
+            <li><span class="pname">예시 3개</span><span class="pdesc">장애 · 권한 · 빈값, 추론 과정 포함</span><span class="tag">Few-shot</span></li>
+          </ol>
+        </div>
+
+        <div class="io">
+          <span class="io-label">출력</span>
+          <span class="chip">### 5. 분류</span>
+          <span class="chip from">장애 | 권한 | 사용법 | 기타 | 빈값</span>
+        </div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-arrow">└─&gt;</span>
+        <span class="payload">&lt;분류&gt;장애&lt;/분류&gt;</span>
+        <span class="payload-note">증상 존재 가능성 힌트로 사용</span>
+      </div>
+
+      <article class="stage" data-s="2">
+        <div class="stage-head">
+          <span class="stage-num">STAGE 2</span>
+          <h3>정보 추출</h3>
+          <code class="file">llm_extract_v2.py</code>
+        </div>
+
+        <div class="io">
+          <span class="io-label">입력</span>
+          <span class="chip from">&lt;분류&gt;</span>
+          <span class="chip">&lt;문의&gt;</span>
+        </div>
+
+        <div class="anatomy">
+          <span class="io-label">시스템 프롬프트 구조</span>
+          <ol class="parts">
+            <li><span class="pname">역할 + 대상 고정</span><span class="pdesc">문의는 추출 대상이지 요청이 아님</span><span class="tag">역할 고정</span></li>
+            <li><span class="pname">항목 정의 3개</span><span class="pdesc">asset_id · os · 증상</span><span class="tag">스키마</span></li>
+            <li data-key="1"><span class="pname">추측 금지</span><span class="pdesc">기기명을 os로 추론 금지, 원인 추정 금지, 없으면 없음</span><span class="tag">제약조건</span></li>
+            <li data-key="1"><span class="pname">분류 활용 규칙</span><span class="pdesc">권한·사용법이면 증상이 없음일 수 있음 / 원문 우선</span><span class="tag">체이닝</span></li>
+            <li><span class="pname">출력 형식 5섹션</span><span class="pdesc">분류 해석 → 근거 인용 → 항목별 판정 → 추측 점검 → 결과</span><span class="tag">CoT · 마크다운</span></li>
+            <li><span class="pname">예시 3개</span><span class="pdesc">전항목 존재 · os/증상 없음 · 전부 없음</span><span class="tag">Few-shot</span></li>
+          </ol>
+        </div>
+
+        <div class="io">
+          <span class="io-label">출력</span>
+          <span class="chip">### 5. 추출 결과</span>
+          <span class="chip from">asset_id · os · 증상</span>
+        </div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-arrow">└─&gt;</span>
+        <span class="payload">&lt;추출&gt; asset_id · os · 증상 &lt;/추출&gt;</span>
+        <span class="payload-note">M4 대상 식별 점수의 1차 근거</span>
+      </div>
+
+      <article class="stage" data-s="3">
+        <div class="stage-head">
+          <span class="stage-num">STAGE 3</span>
+          <h3>문의 품질 채점</h3>
+          <code class="file">llm_scoring_v2.py</code>
+        </div>
+
+        <div class="io">
+          <span class="io-label">입력</span>
+          <span class="chip from">&lt;분류&gt;</span>
+          <span class="chip from">&lt;추출&gt;</span>
+          <span class="chip">&lt;문의&gt;</span>
+        </div>
+
+        <div class="anatomy">
+          <span class="io-label">시스템 프롬프트 구조</span>
+          <ol class="parts">
+            <li><span class="pname">역할 + 대상 고정</span><span class="pdesc">문의는 평가 대상이지 요청이 아님</span><span class="tag">역할 고정</span></li>
+            <li data-key="1"><span class="pname">앞 단계 활용 규칙</span><span class="pdesc">추출을 1차 근거로, 충돌 시 원문 우선 / 분류별 비중</span><span class="tag">체이닝</span></li>
+            <li data-key="1"><span class="pname">루브릭 M1–M5</span><span class="pdesc">지표마다 0 · 1 · 2점을 관찰 가능한 조건으로 기술</span><span class="tag">루브릭</span></li>
+            <li><span class="pname">추측 금지</span><span class="pdesc">인용 근거 없으면 0점, 태도·문장력은 평가 제외</span><span class="tag">제약조건</span></li>
+            <li><span class="pname">출력 형식 5섹션</span><span class="pdesc">입력 해석 → 지표별 채점 → 총평 → 보완 요청 → 점수표</span><span class="tag">CoT · 마크다운</span></li>
+            <li><span class="pname">예시 2개</span><span class="pdesc">만점 · 혼합(0/1 섞임)으로 중간 점수 학습</span><span class="tag">Few-shot</span></li>
+          </ol>
+        </div>
+
+        <div class="io">
+          <span class="io-label">출력</span>
+          <span class="chip">### 5. 점수표</span>
+          <span class="chip from">M1–M5 + 합계 0–10</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>채점 지표 5개</h2>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>지표</th><th>묻는 것</th><th>0점</th><th>2점</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>M1 정보 충분성</th><td>추가 질문 없이 착수 가능한가</td><td>문제 특정 불가</td><td>증상 + 맥락 완비</td></tr>
+          <tr><th>M2 재현 가능성</th><td>발생 조건을 좁힐 수 있나</td><td>시점·조건·빈도 전무</td><td>시점 + 조건·빈도</td></tr>
+          <tr><th>M3 영향 범위</th><td>얼마나 급한가</td><td>영향 대상 불명</td><td>인원·조직 범위 명시</td></tr>
+          <tr><th>M4 대상 식별</th><td>무엇을 조치하나</td><td>asset_id·os 모두 없음</td><td>asset_id + 보조 정보</td></tr>
+          <tr><th>M5 조치 이력</th><td>같은 조치를 반복하지 않나</td><td>언급 없음</td><td>시도 + 결과 구체적</td></tr>
+        </tbody>
+        <caption>M4가 Stage 2의 추출 결과를 직접 소비하는 지표입니다.</caption>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>기법 적용 현황</h2>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>프롬프트 기법</th><th class="mark">분류</th><th class="mark">추출</th><th class="mark">채점</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>마크다운 5섹션 출력</th><td class="mark yes">●</td><td class="mark yes">●</td><td class="mark yes">●</td></tr>
+          <tr><th>CoT 추론 단계</th><td class="mark yes">●</td><td class="mark yes">●</td><td class="mark yes">●</td></tr>
+          <tr><th>Few-shot (추론 포함)</th><td class="mark yes">3</td><td class="mark yes">3</td><td class="mark yes">2</td></tr>
+          <tr><th>역할 고정 (태그 분리)</th><td class="mark yes">●</td><td class="mark yes">●</td><td class="mark yes">●</td></tr>
+          <tr><th>추측 금지 · 없음 처리</th><td class="mark yes">●</td><td class="mark yes">●</td><td class="mark yes">●</td></tr>
+          <tr><th>앞 단계 결과 활용</th><td class="mark no">—</td><td class="mark yes">●</td><td class="mark yes">●</td></tr>
+          <tr><th>상세 루브릭</th><td class="mark no">—</td><td class="mark no">—</td><td class="mark yes">●</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>검증 결과와 비용</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="k">분류 안정성</div>
+        <div class="v good">0/14</div>
+        <div class="n">같은 문의 2회 실행 불일치</div>
+      </div>
+      <div class="stat">
+        <div class="k">추출 정확도</div>
+        <div class="v good">12/12</div>
+        <div class="n">asset_id·os·증상 전부 일치</div>
+      </div>
+      <div class="stat">
+        <div class="k">채점 합계 검산</div>
+        <div class="v good">12/12</div>
+        <div class="n">표의 합계 = M1~M5 실제 합</div>
+      </div>
+      <div class="stat">
+        <div class="k">포맷 준수</div>
+        <div class="v good">0</div>
+        <div class="n">5섹션 누락 건수 (전 단계)</div>
+      </div>
+      <div class="stat">
+        <div class="k">입력 토큰</div>
+        <div class="v">9.1k</div>
+        <div class="n">2.3k + 2.6k + 4.2k</div>
+      </div>
+      <div class="stat">
+        <div class="k">출력 토큰</div>
+        <div class="v">2.0k</div>
+        <div class="n">0.5k + 0.6k + 0.9k</div>
+      </div>
+    </div>
+    <p class="note">
+      <strong>체인의 비용 구조.</strong> 단계가 늘수록 앞 단계 출력이 다음 프롬프트에
+      쌓여 입력 토큰이 증가합니다. 채점만 필요하면 원문만 넣는 편이 훨씬 싸고,
+      체인은 <code>M4</code>처럼 앞 단계 결과를 실제로 소비하는 지표가 있을 때
+      값을 합니다. 현재 샘플 난이도에서는 추출 단계의 정확도 기여가 입증되지
+      않았고, 확실히 개선된 것은 출력 구조의 일관성과 판단 근거의 추적 가능성입니다.
+    </p>
+  </section>
+
+</div>

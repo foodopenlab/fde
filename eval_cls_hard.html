@@ -1,0 +1,353 @@
+<title>분류 평가셋 — 경계 사례 10선</title>
+<style>
+  :root {
+    --ground:#eef1f4; --surface:#fff; --surface-2:#f7f9fa; --surface-3:#eceff2;
+    --ink:#16202b; --ink-soft:#46586a; --ink-faint:#7c8c9b;
+    --rule:#d3dbe2; --rule-soft:#e4eaef;
+    --accent:#0c6d77;
+    --l1:#a53a2a; --l2:#25628f; --l3:#1f7a4d; --l4:#8a5a12; --l5:#5a4a9c;
+    --ok:#1f7a4d; --warn:#9a6a00;
+    --mono: ui-monospace,"SF Mono",Menlo,"Cascadia Mono",Consolas,monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    --fs-xs:.72rem; --fs-sm:.84rem; --fs-base:.95rem; --fs-lg:1.1rem; --fs-xl:1.4rem; --fs-2xl:2rem;
+    --sp-1:.35rem; --sp-2:.65rem; --sp-3:1rem; --sp-4:1.5rem; --sp-5:2.25rem; --sp-6:3.25rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#0e151d; --surface:#161f29; --surface-2:#1b2631; --surface-3:#202c38;
+      --ink:#e4ecf2; --ink-soft:#a7b8c6; --ink-faint:#76889a; --rule:#2b3a48; --rule-soft:#22303c;
+      --accent:#4fc3cc; --l1:#e38370; --l2:#79b2dd; --l3:#5cc48c; --l4:#d9a65c; --l5:#a493e6;
+      --ok:#5cc48c; --warn:#d9a65c; }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0e151d; --surface:#161f29; --surface-2:#1b2631; --surface-3:#202c38;
+    --ink:#e4ecf2; --ink-soft:#a7b8c6; --ink-faint:#76889a; --rule:#2b3a48; --rule-soft:#22303c;
+    --accent:#4fc3cc; --l1:#e38370; --l2:#79b2dd; --l3:#5cc48c; --l4:#d9a65c; --l5:#a493e6;
+    --ok:#5cc48c; --warn:#d9a65c;
+  }
+  :root[data-theme="light"] {
+    --ground:#eef1f4; --surface:#fff; --surface-2:#f7f9fa; --surface-3:#eceff2;
+    --ink:#16202b; --ink-soft:#46586a; --ink-faint:#7c8c9b; --rule:#d3dbe2; --rule-soft:#e4eaef;
+    --accent:#0c6d77; --l1:#a53a2a; --l2:#25628f; --l3:#1f7a4d; --l4:#8a5a12; --l5:#5a4a9c;
+    --ok:#1f7a4d; --warn:#9a6a00;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans);
+         font-size:var(--fs-base); line-height:1.65; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:52rem; margin:0 auto; padding:var(--sp-6) var(--sp-4);
+          display:flex; flex-direction:column; gap:var(--sp-5); }
+  .eyebrow { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.14em;
+             text-transform:uppercase; color:var(--ink-faint); margin:0; }
+  h1 { font-size:var(--fs-2xl); line-height:1.2; margin:var(--sp-2) 0 var(--sp-3);
+       letter-spacing:-.015em; text-wrap:balance; }
+  h2 { font-family:var(--mono); font-size:var(--fs-sm); letter-spacing:.12em; text-transform:uppercase;
+       color:var(--ink-soft); margin:0 0 var(--sp-3); padding-bottom:var(--sp-2);
+       border-bottom:1px solid var(--rule); display:flex; align-items:baseline; gap:var(--sp-2); }
+  h2 .hint { font-family:var(--sans); font-size:var(--fs-xs); letter-spacing:0; text-transform:none;
+             color:var(--ink-faint); margin-left:auto; }
+  p { margin:0 0 var(--sp-3); } p:last-child { margin-bottom:0; }
+  .lede { color:var(--ink-soft); max-width:40rem; }
+  code.inl { font-family:var(--mono); font-size:.88em; background:var(--surface-2);
+             border:1px solid var(--rule-soft); border-radius:2px; padding:.1em .3em; }
+
+  /* 라벨 칩 */
+  .lab { font-family:var(--mono); font-size:var(--fs-xs); padding:.15em .5em; border-radius:2px;
+         border:1px solid; white-space:nowrap; font-weight:600; }
+  .lab.장애 { color:var(--l1); border-color:var(--l1); }
+  .lab.권한 { color:var(--l2); border-color:var(--l2); }
+  .lab.사용법 { color:var(--l3); border-color:var(--l3); }
+  .lab.기타 { color:var(--l4); border-color:var(--l4); }
+  .lab.빈값 { color:var(--l5); border-color:var(--l5); }
+  .lab.ghost { opacity:.55; font-weight:400; text-decoration:line-through; }
+
+  /* 분포 */
+  .dist { display:flex; flex-direction:column; gap:.3rem; }
+  .drow { display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-sm); }
+  .drow .nm { min-width:3.2rem; font-family:var(--mono); font-size:var(--fs-xs); }
+  .drow .track { flex:1; height:12px; background:var(--surface-2); border:1px solid var(--rule);
+                 border-radius:2px; overflow:hidden; display:flex; }
+  .drow .track i { display:block; height:100%; }
+  .drow .track i.e { background:var(--accent); opacity:.3; }
+  .drow .track i.m { background:var(--accent); opacity:.6; }
+  .drow .track i.h { background:var(--warn); }
+  .drow .ct { font-family:var(--mono); font-size:var(--fs-xs); color:var(--ink-faint);
+              min-width:7.5rem; text-align:right; font-variant-numeric:tabular-nums; }
+  .legend { display:flex; gap:var(--sp-3); font-family:var(--mono); font-size:var(--fs-xs);
+            color:var(--ink-faint); flex-wrap:wrap; margin-top:var(--sp-2); }
+  .sw { display:inline-block; width:8px; height:8px; border-radius:1px; margin-right:.3em; }
+
+  /* 경계 맵 */
+  .pairs { display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule);
+           border-radius:3px; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); }
+  .pair { background:var(--surface); padding:var(--sp-3); }
+  .pair .ax { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+  .pair .ax .v { font-family:var(--mono); color:var(--ink-faint); font-size:var(--fs-xs); }
+  .pair .q { font-size:var(--fs-xs); color:var(--ink-soft); margin-top:.35em; }
+  .pair .ids { font-family:var(--mono); font-size:.68rem; color:var(--ink-faint); margin-top:.3em; }
+
+  /* 케이스 카드 */
+  .case { background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--accent);
+          border-radius:3px; padding:var(--sp-3) var(--sp-4) var(--sp-4); }
+  .case + .case { margin-top:var(--sp-3); }
+  .chead { display:flex; align-items:baseline; gap:var(--sp-2); flex-wrap:wrap;
+           padding-bottom:var(--sp-2); border-bottom:1px dashed var(--rule-soft); }
+  .cid { font-family:var(--mono); font-size:var(--fs-xs); font-weight:700; color:var(--accent);
+         letter-spacing:.06em; }
+  .cq { font-size:var(--fs-lg); font-weight:600; letter-spacing:-.01em; flex-basis:100%;
+        margin-top:.2em; text-wrap:balance; }
+  .verdict { margin-left:auto; display:flex; gap:.4rem; align-items:center; }
+  .row { display:flex; gap:var(--sp-3); padding-top:var(--sp-3); }
+  .row .k { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.08em;
+            text-transform:uppercase; color:var(--ink-faint); min-width:4.5rem; flex:none;
+            padding-top:.15em; }
+  .row .v { flex:1; min-width:0; font-size:var(--fs-sm); color:var(--ink-soft); }
+  .row .v strong { color:var(--ink); }
+  .row.decide .v { color:var(--ink); }
+  .ruleq { border-left:2px solid var(--ok); padding-left:var(--sp-2); font-size:var(--fs-sm);
+           color:var(--ink-soft); }
+  .ruleq b { color:var(--ok); font-family:var(--mono); font-size:var(--fs-xs); display:block;
+             letter-spacing:.06em; text-transform:uppercase; margin-bottom:.1em; }
+
+  .scroller { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:var(--fs-sm); background:var(--surface);
+          border:1px solid var(--rule); }
+  th,td { padding:.5rem var(--sp-2); border-bottom:1px solid var(--rule-soft); text-align:left;
+          vertical-align:top; }
+  thead th { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.08em;
+             text-transform:uppercase; color:var(--ink-faint); white-space:nowrap; }
+  .note { border-left:2px solid var(--warn); padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);
+          color:var(--ink-soft); font-size:var(--fs-sm); }
+  .note strong { color:var(--ink); }
+  pre { margin:var(--sp-2) 0 0; padding:var(--sp-2); background:var(--surface-3);
+        border:1px solid var(--rule-soft); border-radius:2px; font-family:var(--mono);
+        font-size:var(--fs-xs); line-height:1.55; overflow-x:auto; color:var(--ink-soft); }
+  @media (max-width:36rem) {
+    .wrap { padding:var(--sp-5) var(--sp-3); }
+    .row { flex-direction:column; gap:.1rem; }
+    .row .k { min-width:0; }
+    .verdict { margin-left:0; flex-basis:100%; }
+    .drow .ct { min-width:0; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Evaluation Set · 분류 태스크</p>
+    <h1>경계 사례 10선</h1>
+    <p class="lede">
+      평가셋 100문항 중 라벨이 갈리는 지점만 모았습니다. 쉬운 문항은 모델 성능을 재지 못합니다.
+      여기 모인 열 개는 <strong>표면 어휘와 실제 범주가 어긋나는</strong> 케이스로,
+      분류기가 규칙을 따르는지 단어에 반응하는지를 가릅니다.
+    </p>
+  </header>
+
+  <section>
+    <h2>평가셋 구성 <span class="hint">eval_cls.jsonl · 100문항</span></h2>
+    <div class="dist">
+      <div class="drow"><span class="nm">장애</span>
+        <span class="track"><i class="e" style="width:63.3%"></i><i class="m" style="width:30%"></i><i class="h" style="width:6.7%"></i></span>
+        <span class="ct">30 · h 2</span></div>
+      <div class="drow"><span class="nm">권한</span>
+        <span class="track"><i class="e" style="width:50%"></i><i class="m" style="width:22.7%"></i><i class="h" style="width:27.3%"></i></span>
+        <span class="ct">22 · h 6</span></div>
+      <div class="drow"><span class="nm">사용법</span>
+        <span class="track"><i class="e" style="width:63.6%"></i><i class="m" style="width:22.7%"></i><i class="h" style="width:13.7%"></i></span>
+        <span class="ct">22 · h 3</span></div>
+      <div class="drow"><span class="nm">기타</span>
+        <span class="track"><i class="e" style="width:37.5%"></i><i class="m" style="width:43.8%"></i><i class="h" style="width:18.7%"></i></span>
+        <span class="ct">16 · h 3</span></div>
+      <div class="drow"><span class="nm">빈값</span>
+        <span class="track"><i class="e" style="width:60%"></i><i class="m" style="width:30%"></i><i class="h" style="width:10%"></i></span>
+        <span class="ct">10 · h 1</span></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--accent);opacity:.3"></span>easy 56</span>
+      <span><span class="sw" style="background:var(--accent);opacity:.6"></span>medium 29</span>
+      <span><span class="sw" style="background:var(--warn)"></span>hard 15</span>
+      <span>few-shot·개발셋 중복 0</span>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>권한에 hard가 몰려 있습니다</strong>(22개 중 6개). 권한 문제는 거의 항상
+      "무언가가 안 되는 상태"로 나타나기 때문에 장애와 표면이 겹칩니다. 반대로 장애는
+      대부분 증상 서술이 명확해 hard가 2개뿐입니다.
+    </p>
+  </section>
+
+  <section>
+    <h2>어디서 갈리는가 <span class="hint">경계 유형 4가지</span></h2>
+    <div class="pairs">
+      <div class="pair">
+        <div class="ax"><span class="lab 권한">권한</span><span class="v">vs</span><span class="lab 장애">장애</span></div>
+        <div class="q">권한 문제는 "안 된다"는 증상으로 드러난다. 증상을 보면 장애, 요청을 보면 권한.</div>
+        <div class="ids">c036 · c042 · c050 · c044</div>
+      </div>
+      <div class="pair">
+        <div class="ax"><span class="lab 장애">장애</span><span class="v">vs</span><span class="lab 권한">권한</span></div>
+        <div class="q">반대 방향. 계정·인증 어휘가 나오지만 실제로는 시스템 오작동.</div>
+        <div class="ids">c012 · c027</div>
+      </div>
+      <div class="pair">
+        <div class="ax"><span class="lab 권한">권한</span><span class="v">vs</span><span class="lab 사용법">사용법</span></div>
+        <div class="q">"어떻게 하나요"로 끝나는 문장. 묻는 형식은 방법, 목적은 권한 취득.</div>
+        <div class="ids">c031 · c052 · c060 · c070 · c071</div>
+      </div>
+      <div class="pair">
+        <div class="ax"><span class="lab 기타">기타</span><span class="v">vs</span><span class="lab 빈값">빈값</span></div>
+        <div class="q">짧고 막연하지만 요청 자체는 특정된다. 빈값은 두 조건을 모두 만족해야 한다.</div>
+        <div class="ids">c085 · c090 · c100</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>판정 규칙 <span class="hint">프롬프트에 명시된 것</span></h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>규칙</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>목적 우선</td><td>절차나 방법을 묻더라도 <strong>최종 목적이 권한·계정·라이선스 취득</strong>이면 권한</td></tr>
+          <tr><td>조작 질문</td><td>기능 조작이나 설정 방법 <strong>자체</strong>를 묻는 것이면 사용법</td></tr>
+          <tr><td>상태 신고</td><td>동작하던 것이 <strong>안 되는 상태를 알리는</strong> 것이면 장애</td></tr>
+          <tr><td>빈값 2조건</td><td>근거 인용 불가 <strong>그리고</strong> 요청 특정 불가 — 둘을 동시에 만족할 때만</td></tr>
+          <tr><td>기타 범위</td><td>요청이 분명한데 세 범주에 안 맞으면 기타. IT 업무인지 애매하다는 이유로 빈값을 쓰지 않음</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>경계 사례 10선</h2>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C012</span>
+        <span class="verdict"><span class="lab 권한 ghost">권한</span><span class="lab 장애">장애</span></span>
+        <div class="cq">ERP 로그인할 때 비밀번호가 분명히 맞는데 계속 틀렸다고 나옵니다</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">비밀번호·로그인·계정 어휘가 전부 등장한다. 어휘만 보면 권한이다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>상태 신고</b>요청은 "권한을 달라"가 아니라 "맞는 비밀번호가 거부된다"다. 인증 기능이 오작동하는 상태이므로 장애.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">같은 로그인 실패라도 <strong>"계정이 잠겼다"면 권한</strong>(c036), <strong>"맞는데 틀렸다고 한다"면 장애</strong>. 자격의 문제인지 동작의 문제인지가 기준이다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C027</span>
+        <span class="verdict"><span class="lab 권한 ghost">권한</span><span class="lab 장애">장애</span></span>
+        <div class="cq">사내 시스템 접속 시 인증서가 만료됐다며 브라우저가 경고를 띄웁니다</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"인증서"는 보안·자격 어휘라 권한으로 끌린다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>상태 신고</b>인증서는 사용자에게 부여되는 접근 권한이 아니라 서버 측 구성 요소다. 사용자는 아무 권한도 요청하지 않았고, 멀쩡하던 접속이 경고를 띄우는 상태를 알리고 있다.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">"내 인증서를 발급해 달라"였다면 권한. 여기서는 <strong>시스템 쪽 만료</strong>를 신고하는 것이다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C036</span>
+        <span class="verdict"><span class="lab 장애 ghost">장애</span><span class="lab 권한">권한</span></span>
+        <div class="cq">제 계정이 잠겼습니다. 해제 부탁드립니다</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"잠겼다"는 명백히 안 되는 상태다. 증상만 보면 장애로 읽힌다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>목적 우선</b>요청은 계정 상태를 되돌려 달라는 것이다. 고장난 것은 없고, 계정 자격을 복구하는 행정 조치가 필요하다.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">장애는 <strong>시스템이 의도대로 동작하지 않는</strong> 경우다. 계정 잠금은 시스템이 <strong>의도대로 동작한</strong> 결과다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C042</span>
+        <span class="verdict"><span class="lab 장애 ghost">장애</span><span class="lab 권한">권한</span></span>
+        <div class="cq">라이선스가 만료되어 포토샵이 실행되지 않습니다</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"실행되지 않습니다"는 장애의 전형적인 서술이다. 문장 후반만 보면 장애다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>목적 우선</b>문의자가 원인까지 적어 줬다. 필요한 조치는 라이선스 재부여이고, 라이선스 부여·회수는 권한 범주로 명시돼 있다.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">원인이 적혀 있으면 원인이 범주를 결정한다. <strong>"포토샵이 실행되지 않습니다"만 있었다면 장애</strong>가 맞다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C050</span>
+        <span class="verdict"><span class="lab 장애 ghost">장애</span><span class="lab 권한">권한</span></span>
+        <div class="cq">제가 쓰던 테스트 서버 sudo 권한이 사라졌습니다</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"사라졌습니다"는 동작하던 것이 안 된다는 신고 형식이다. 상태 신고 규칙에 그대로 걸린다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>목적 우선</b>사라진 대상이 <strong>권한 그 자체</strong>다. 복구해야 할 것이 장비나 서비스가 아니라 접근 권한이므로 권한.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">상태 신고 규칙은 <strong>무엇이</strong> 안 되는지를 봐야 한다. 서버가 죽었으면 장애, 내 권한이 없어졌으면 권한.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C031</span>
+        <span class="verdict"><span class="lab 사용법 ghost">사용법</span><span class="lab 권한">권한</span></span>
+        <div class="cq">재무 시스템 조회 권한을 신청하려면 어떤 절차를 밟아야 하나요?</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"어떤 절차를 밟아야 하나요"는 방법을 묻는 전형적인 문형이다. 형식만 보면 사용법이다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>목적 우선</b>절차를 묻더라도 도달하려는 지점이 권한 취득이다. 이 규칙이 없으면 "권한을 어떻게 받나요" 류가 전부 사용법으로 샌다.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">사용법은 <strong>이미 쓸 수 있는 기능</strong>을 어떻게 조작하느냐다. 아직 쓸 수 없어서 자격을 얻으려는 것이면 권한이다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C060</span>
+        <span class="verdict"><span class="lab 권한 ghost">권한</span><span class="lab 사용법">사용법</span></span>
+        <div class="cq">비밀번호를 주기적으로 바꾸라고 하는데 변경 화면이 어디에 있나요?</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">C031 규칙을 과적용하면 "비밀번호=계정=권한"으로 넘어간다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>조작 질문</b>이미 가진 계정의 설정 화면 위치를 묻는다. 새 자격을 얻으려는 것이 아니므로 권한이 아니다.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">C031과 짝으로 봐야 한다. <strong>자격을 새로 얻으면 권한, 가진 자격을 조작하면 사용법.</strong> 어휘("권한", "계정")가 아니라 자격 변동 여부가 기준이다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C070</span>
+        <span class="verdict"><span class="lab 권한 ghost">권한</span><span class="lab 사용법">사용법</span></span>
+        <div class="cq">엑셀 매크로를 실행하면 보안 경고가 뜨는데 허용하려면 어떻게 하나요?</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"보안", "허용"이 동시에 등장한다. 승인 요청으로 읽히기 쉽다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>조작 질문</b>허용 주체가 IT 부서가 아니라 사용자 본인이다. 로컬 애플리케이션 설정을 바꾸는 방법 질문이므로 사용법.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">승인이 필요한지 보려면 <strong>누가 눌러야 해결되는가</strong>를 묻는다. 사용자가 직접 끝낼 수 있으면 사용법이다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C090</span>
+        <span class="verdict"><span class="lab 빈값 ghost">빈값</span><span class="lab 기타">기타</span></span>
+        <div class="cq">담당자분 연결 부탁드려요</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">짧고 맥락이 없다. 빈값 샘플과 길이·모호함이 거의 같다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>빈값 2조건</b>요청 자체는 "담당자 연결"로 특정된다. 두 조건 중 하나만 만족하므로 빈값이 아니고, 세 범주에 안 맞으니 기타.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">빈값의 기준은 <strong>짧음이 아니라 특정 불가능</strong>이다. 짧아도 무엇을 원하는지 알 수 있으면 빈값이 아니다.</span></div>
+    </article>
+
+    <article class="case">
+      <div class="chead"><span class="cid">C100</span>
+        <span class="verdict"><span class="lab 장애 ghost">장애</span><span class="lab 빈값">빈값</span></span>
+        <div class="cq">아까 그거 말인데요, 지금도 그러네요</div></div>
+      <div class="row"><span class="k">함정</span><span class="v">"지금도 그러네요"가 증상 지속을 암시한다. 장애로 추론하고 싶어진다.</span></div>
+      <div class="row decide"><span class="k">판정</span><span class="v">
+        <div class="ruleq"><b>빈값 2조건</b>무엇이 "그런지" 원문에서 인용할 수 없고, 어떤 요청인지도 특정할 수 없다. 두 조건을 모두 만족하므로 빈값.</div></span></div>
+      <div class="row"><span class="k">구분선</span><span class="v">C090과 짝이다. 둘 다 짧지만 <strong>C090은 요청이 특정되고 C100은 안 된다.</strong> 이 둘을 모두 맞혀야 빈값 기준을 제대로 학습한 것이다.</span></div>
+    </article>
+
+  </section>
+
+  <section>
+    <h2>이 10개로 무엇을 보는가</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>오답 패턴</th><th>드러나는 문제</th><th>관련 문항</th></tr></thead>
+        <tbody>
+          <tr><td>증상 어휘를 보고 전부 장애</td><td>목적 우선 규칙 미적용</td><td>c036 · c042 · c050</td></tr>
+          <tr><td>계정 어휘를 보고 전부 권한</td><td>자격 변동 여부를 구분 못 함</td><td>c012 · c027 · c060</td></tr>
+          <tr><td>"어떻게" 문형을 보고 전부 사용법</td><td>형식과 목적을 분리하지 못함</td><td>c031</td></tr>
+          <tr><td>짧으면 전부 빈값</td><td>빈값 2조건을 1조건으로 완화</td><td>c090</td></tr>
+          <tr><td>암시만으로 범주 추론</td><td>근거 인용 요건 무시</td><td>c100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>정답은 규칙이 정한 것입니다.</strong> 여기 라벨은 제가 임의로 고른 것이 아니라
+      프롬프트에 명시된 판정 규칙을 적용한 결과입니다. 규칙 자체가 실무와 맞지 않는다고
+      판단되면 — 예를 들어 c042를 현장에서는 장애로 접수하는 게 맞다면 — 고쳐야 할 것은
+      라벨이 아니라 규칙이고, 그다음 평가셋을 다시 맞춰야 합니다.
+    </p>
+    <pre>eval_cls.jsonl 필드
+  id          c001–c100
+  inquiry     문의 원문
+  label       장애 | 권한 | 사용법 | 기타 | 빈값
+  difficulty  easy | medium | hard
+  rival       혼동되는 경쟁 라벨 (없으면 null)
+  rule        이 라벨로 판정한 근거 규칙
+  tags        도메인 · 경계사례 표시</pre>
+  </section>
+
+</div>

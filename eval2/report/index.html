@@ -1,0 +1,231 @@
+<title>치아보험 RAG 평가 v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE work — 평가 리포트, 동료에게 보여줄 결론 중심
+   IDEA 감리 보고서의 대조표: 두 청킹 방식을 같은 자로 잰 비교표 + 문항별 변화
+   PICTURE 지표 대조표(가로 규선) 옆에 문항별 정답성 변화 덤벨, 아래 버전별 충실도 vs 정답성 차트
+   COLOUR stone 바탕, 검정 잉크, brick 강조(정답성·악화), 초록(개선), 흰 패널
+   TYPE Schibsted Grotesk 800 + 400
+   LAYOUT 위: 제목·결론 / 대조표 | 변화 덤벨 2열 / 버전 탭 아래 차트·원인·유형·대조표 */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#efebe6);--mute:light-dark(#5d5853,#a39d96);--line:light-dark(#cfcac3,#3a3530);--brick:light-dark(#c8371e,#ef6a50);--ok:light-dark(#2f6b3a,#7cc58a);--amber:light-dark(#9a6a00,#e0b040);--grey:light-dark(#8a847d,#7d776f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.tight{padding-top:0}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;max-width:23em}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;font-weight:800}
+.lede{font-size:17px;max-width:64em;margin:0}
+.sub{font-size:13px;color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:22px}
+.cmp{border-top:3px solid var(--ink);width:100%;border-collapse:collapse}
+.cmp th,.cmp td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal}
+.cmp td.big{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cmp tr.hot td.big{color:var(--brick)}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--brick);font-weight:700}.eq{color:var(--mute)}
+.dumb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px;margin-top:8px}
+.dumb .lab{white-space:nowrap;font-weight:700}
+.dumb .track{position:relative;height:22px}
+.dumb .track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dotted var(--line)}
+.dumb .seg{position:absolute;top:calc(50% - 2px);height:4px}
+.dumb .dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%}
+.dumb .why{grid-column:1/-1;font-size:13px;color:var(--mute);margin:-2px 0 6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px clamp(12px,2vw,22px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tabs button{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.fig{position:relative;height:320px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.bar{width:14px;height:8px;display:inline-block}
+.causes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.cause{border-top:4px solid var(--c);padding-top:10px}
+.cause h3{margin:0;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px}
+.cause h3 em{font-style:normal;color:var(--c);white-space:nowrap;font-size:15px}
+.ids{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th,.t td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.t th{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:3px;font-size:12px;font-weight:700;color:#fff;margin-right:2px}
+.m2{background:var(--ok)}.m1{background:var(--amber)}.m0{background:var(--brick)}.mh{background:var(--grey)}
+.pg{white-space:nowrap;margin-right:6px;font-variant-numeric:tabular-nums}
+.pg.g{font-weight:800;color:var(--ok);text-decoration:underline}
+.pg.o{font-weight:700;color:var(--amber)}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+details summary{cursor:pointer;font-size:13px;color:var(--mute);margin-top:4px}
+.run{border-top:1px dashed var(--line);padding:6px 0;font-size:14px}
+.ref{background:color-mix(in srgb,var(--ok) 10%,transparent);padding:6px 8px;font-size:14px;margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ul.notes{margin:6px 0 0;padding-left:18px;font-size:15px}
+ul.notes li{margin:4px 0}
+@media(max-width:860px){.top,.causes,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.t{font-size:13px}.t th,.t td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;font-size:12px;color:var(--mute);flex:none}.stack td.wide{display:block}.cmp td.big{font-size:20px}}
+</style>
+
+<section class="band"><div class="in">
+  <h1>항 단위 청킹은 잘린 조건을 살렸지만, 이웃 항과 표 머리를 잃었다</h1>
+  <p class="lede" id="lede">청킹만 200자 고정에서 항(①②…) 단위로 바꾸고 같은 40문항을 5회씩 다시 돌렸습니다. 조건이 잘려 틀리던 문항과 과잉 보류 문항은 좋아졌지만, 답이 다음 항이나 표 머리에 있던 문항이 나빠져 정답성 평균은 1.53 → 1.46으로 실행 간 편차 안에서 비슷하거나 약간 낮습니다.</p>
+  <div class="top">
+    <div>
+      <div class="scroll"><table class="cmp" id="cmp"></table></div>
+      <p class="sub" id="cmpnote" style="margin-top:8px"></p>
+    </div>
+    <div>
+      <h2 style="font-size:18px">정답성이 0.6점 이상 바뀐 문항</h2>
+      <div class="legend" style="margin-top:0"><span><i class="sw" style="background:var(--grey)"></i>200자 고정</span><span><i class="sw" style="background:var(--ok)"></i>항 단위에서 개선</span><span><i class="sw" style="background:var(--brick)"></i>항 단위에서 악화</span></div>
+      <div class="dumb" id="dumb"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tight"><div class="in panel">
+  <div class="tabs" id="tabs" role="group" aria-label="청킹 방식"></div>
+  <h2>같은 답변, 두 개의 자: 문항별 충실도 vs 정답성</h2>
+  <div class="sub">정답성 평균이 낮은 순서로 정렬했습니다. 점은 5회 평균(0~2), 아래 띠는 실패 원인입니다. 보류는 충실도 채점에서 빠지고 정답성 0점입니다.</div>
+  <div class="fig"><svg id="svg"></svg></div>
+  <div class="legend">
+    <span><i class="sw" style="border:2px solid var(--ink)"></i>근거 충실도</span>
+    <span><i class="sw" style="background:var(--brick)"></i>정답성</span>
+    <span><i class="bar" style="background:var(--brick)"></i>검색 실패</span>
+    <span><i class="bar" style="background:var(--grey)"></i>과잉 보류</span>
+    <span><i class="bar" style="background:var(--amber)"></i>조건 누락</span>
+    <span><i class="bar" style="background:var(--ok)"></i>대체로 정답</span>
+  </div>
+  <div class="causes" id="causes"></div>
+</div></section>
+
+<section class="band tight"><div class="in cols">
+  <div>
+    <h2>질문 유형별</h2>
+    <div class="scroll"><table class="t" id="types"></table></div>
+  </div>
+  <div>
+    <h2>다음에 고칠 곳</h2>
+    <ul class="notes">
+      <li><b>항 단위 + 같은 조 이웃 항 확장:</b> answer.py v3의 이웃 확장(EXPAND_NEIGHBORS)을 항 청크에 적용하면, 항이 온전한 장점은 살리고 q07·q27처럼 결론이 다음 항에 있는 문제를 막을 수 있습니다.</li>
+      <li><b>표 머리 반복:</b> 500자를 넘는 표를 나눌 때 머리 행(열 이름, 면책기간 등)을 각 조각에 다시 붙입니다(q13).</li>
+      <li><b>조 제목 접두어:</b> 항 청크 앞에 "제n조 제목"을 붙여 검색 단서로 씁니다. 이번 실험에서는 변수를 하나로 두려고 넣지 않았습니다.</li>
+      <li><b>남은 문제:</b> 구어체와 약관 용어가 맞지 않아 생기는 검색 실패(q18, q32)는 청킹으로 해결되지 않습니다. 질의 확장이 필요합니다.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band tight"><div class="in">
+  <h2 id="dtitle">문항별 대조표</h2>
+  <div class="sub" style="margin-bottom:8px">검색 Top-5 쪽 번호에서 <span class="pg g">초록 밑줄</span>은 출처 쪽이고, <span class="pg o">노랑</span>은 근거 문장이 똑같이 나오는 다른 쪽(다른 특약의 같은 조항)입니다. 행을 펼치면 모범 답, 5회 답변, 채점 사유를 볼 수 있습니다.</div>
+  <div class="scroll"><table class="t stack" id="detail"></table></div>
+  <p class="sub" id="setup" style="margin-top:14px"></p>
+</div></section>
+
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const avg = xs => xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null;
+const CAUSE = {miss:['검색 실패','var(--brick)'], hold:['과잉 보류','var(--grey)'], part:['조건 누락','var(--amber)'], ok:['대체로 정답','var(--ok)']};
+const NAME = {baseline:'200자 고정', hang:'항 단위'};
+let D, cur = 1, ro;
+
+const prep = V => V.rows.forEach(r => {
+  r.cm = avg(r.runs.map(x => x.c));
+  r.fm = avg(r.runs.filter(x => x.f != null).map(x => x.f));
+  r.held = r.runs.filter(x => x.s === 'held').length;
+  r.cause = r.hitL === 0 ? 'miss' : r.held >= 3 ? 'hold' : r.cm < 1.5 ? 'part' : 'ok';
+});
+
+function top(){
+  const [A, B] = D.versions, a = A.summary, b = B.summary;
+  const rows = [
+    ['Recall@5', 'recall@5', 2, 1], ['MRR', 'mrr', 2, 1], ['근거 충실도', 'faith_mean', 2, 1],
+    ['정답성', 'correct_mean', 2, 1, 1], ['답변률', 'answered_rate', 2, 1], ['잘못 보류 (회)', 'wrong_hold', 0, -1],
+  ];
+  const cell = (x, y, dir, dp) => { const d = y - x, cls = Math.abs(d) < 1e-9 ? 'eq' : (d * dir > 0 ? 'up' : 'dn');
+    return `<td class="${cls}">${d > 0 ? '+' : ''}${d.toFixed(dp)}</td>`; };
+  $('cmp').innerHTML = `<tr><th></th><th>${NAME[A.label]}</th><th>${NAME[B.label]}</th><th>차이</th></tr>` +
+    rows.map(([l,k,dp,dir,hot]) => `<tr class="${hot?'hot':''}"><td>${l}</td><td class="big">${a[k].toFixed(dp)}</td><td class="big">${b[k].toFixed(dp)}</td>${cell(a[k], b[k], dir, dp)}</tr>`).join('') +
+    `<tr><td>RAG 청크 수</td><td>${A.n_rag}</td><td>${B.n_rag}</td><td class="eq"></td></tr>`;
+  const pr = V => [...Array(D.runs).keys()].map(k => avg(V.rows.map(r => r.runs[k].c)));
+  const pa = pr(A), pb = pr(B), wins = pa.filter((x,i) => x > pb[i]).length;
+  $('cmpnote').textContent = `정답성 회차별: ${NAME[A.label]} ${pa.map(x=>x.toFixed(2)).join(' · ')} / ${NAME[B.label]} ${pb.map(x=>x.toFixed(2)).join(' · ')}. 같은 회차끼리 비교하면 ${NAME[A.label]}가 ${wins}/${D.runs}회 높습니다. 범위가 겹쳐서 "항 단위가 낫다"고 할 수 없습니다.`;
+
+  const WHY = {q06:'해지 전 사고 보상 단서가 같은 항에 들어옴', q28:'보류하던 문항에 답함', q33:'-3.0 필터를 통과해 보류 해소', q40:'보험금 반환 문장이 같은 항에 들어옴',
+    q07:'결론(⑤항)이 따로 떨어져 검색되지 않음', q09:'같은 ③항이 두 특약에서 겹쳐 들어오고 단서를 반대로 해석', q12:'1~3호만 검색되고 ③항 앞 맥락이 빠져 3회 보류',
+    q13:'면책기간 표가 행 단위로 나뉘어 머리 행(90일)을 잃음', q26:'출처 쪽이 Top-5에서 빠짐', q27:'결론 문장(⑤항)이 Top-5에서 빠짐', q39:'1위 점수가 내려가 2회 보류'};
+  const ch = A.rows.map((r,i) => ({id:r.id, a:r.cm, b:B.rows[i].cm})).filter(x => Math.abs(x.b - x.a) >= 0.6).sort((x,y) => (y.b-y.a)-(x.b-x.a));
+  const X = v => (v / 2 * 100).toFixed(1) + '%';
+  $('dumb').innerHTML = ch.map(x => { const c = x.b > x.a ? 'var(--ok)' : 'var(--brick)';
+    return `<span class="lab">${x.id}</span><div class="track"><div class="seg" style="left:${X(Math.min(x.a,x.b))};width:${X(Math.abs(x.b-x.a))};background:${c};opacity:.5"></div>
+      <div class="dot" style="left:${X(x.a)};background:var(--grey)"></div><div class="dot" style="left:${X(x.b)};background:${c}"></div></div>
+      <span class="${x.b>x.a?'up':'dn'}" style="white-space:nowrap">${x.a.toFixed(1)} → ${x.b.toFixed(1)}</span><div class="why">${esc(WHY[x.id] || '')}</div>`; }).join('');
+}
+
+function view(){
+  const V = D.versions[cur], S = V.summary;
+  document.querySelectorAll('#tabs button').forEach((b,i) => b.setAttribute('aria-pressed', i === cur));
+  const desc = {miss:'출처 쪽이 Top-5에 없음. 엉뚱한 문서에 충실한 답이 나옴.', hold:'정답 청크가 있는데도 답하지 않음 (필터 또는 LLM 판단).', part:'검색은 성공했지만 결론만 맞고 핵심 조건이 빠짐.'};
+  $('causes').innerHTML = ['miss','hold','part'].map(c => { const rs = V.rows.filter(r => r.cause === c);
+    return `<div class="cause" style="--c:${CAUSE[c][1]}"><h3>${CAUSE[c][0]} <em>${rs.length}문항${rs.length?` · 정답성 ${avg(rs.map(r=>r.cm)).toFixed(2)}`:''}</em></h3>
+      <div class="sub" style="margin:4px 0">${desc[c]}</div><div class="ids">${rs.map(r => `${r.id} ${esc(r.q.slice(0,24))}…`).join('<br>') || '없음'}</div></div>`; }).join('');
+
+  const T = Object.entries(S.by_type).sort((a,b) => a[1].correct - b[1].correct);
+  $('types').innerHTML = `<tr><th>${esc(NAME[V.label])}</th><th class="n">문항</th><th class="n">Recall@5</th><th class="n">MRR</th><th class="n">충실도</th><th class="n">정답성</th></tr>` +
+    T.map(([t,v]) => `<tr><td>${esc(t)}</td><td class="n">${v.n}</td><td class="n">${v['recall@5'].toFixed(2)}</td><td class="n">${v.mrr.toFixed(2)}</td><td class="n">${v.faith.toFixed(2)}</td><td class="n"><b>${v.correct.toFixed(2)}</b></td></tr>`).join('');
+
+  $('dtitle').textContent = `문항별 대조표: ${NAME[V.label]}`;
+  const mark = x => x == null ? '<span class="m mh">H</span>' : `<span class="m m${x}">${x}</span>`;
+  $('detail').innerHTML = `<thead><tr><th>문항</th><th>유형</th><th>출처</th><th>검색 Top-5 쪽</th><th class="n">RR</th><th>충실도 ×5</th><th>정답성 ×5</th><th>원인</th></tr></thead><tbody>` +
+    V.rows.map(r => {
+      const pages = r.pages.map(p => `<span class="pg ${r.gold.includes(p)?'g':r.other.includes(p)?'o':''}">${p}</span>`).join('');
+      const runs = r.runs.map((x,i) => `<div class="run"><b>#${i+1}</b> ${x.s==='held'?`<i>보류: ${esc(x.hr)}</i>`:esc(x.a)}
+        ${x.f!=null?`<div class="sub">충실도 ${x.f}: ${esc(x.fr)}</div>`:''}<div class="sub">정답성 ${x.c}: ${esc(x.cr)}</div></div>`).join('');
+      return `<tr><td class="wide" data-l="문항"><b>${r.id}</b> ${esc(r.q)}
+          <details><summary>모범 답 · 답변 5회</summary><div class="ref"><b>모범 답</b> ${esc(r.ref)}<div class="sub">근거: “${esc(r.quote)}”</div></div>${runs}</details></td>
+        <td data-l="유형">${esc(r.type)}</td><td data-l="출처"><span class="pg">p.${r.gold[0]}</span><div class="sub">${esc(r.contract)}</div></td>
+        <td data-l="검색 Top-5">${pages}</td><td class="n" data-l="RR">${r.rr.toFixed(2)}</td>
+        <td data-l="충실도">${r.runs.map(x => mark(x.s==='held'?null:x.f)).join('')}</td>
+        <td data-l="정답성">${r.runs.map(x => mark(x.c)).join('')}</td>
+        <td data-l="원인"><span class="tag" style="--c:${CAUSE[r.cause][1]}">${CAUSE[r.cause][0]}</span></td></tr>`;
+    }).join('') + '</tbody>';
+  draw();
+}
+
+const s = $('svg');
+function draw(){
+  if (!D) return;
+  const order = [...D.versions[cur].rows].sort((a,b) => a.cm - b.cm || (a.fm ?? 0) - (b.fm ?? 0));
+  const W = s.clientWidth, H = s.clientHeight, L = 34, R = 8, T0 = 14, B = 52;
+  const step = (W - L - R) / order.length, y = v => T0 + (H - T0 - B) * (1 - v / 2), x = i => L + step * (i + .5), rad = Math.min(6, step / 2.6);
+  let g = '';
+  [0, 1, 2].forEach(v => g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  order.forEach((r, i) => {
+    const cx = x(i);
+    if (r.fm != null) g += `<line x1="${cx}" x2="${cx}" y1="${y(r.fm)}" y2="${y(r.cm)}" stroke="var(--brick)" stroke-opacity=".45" stroke-width="2"/>`;
+    g += `<circle cx="${cx}" cy="${y(r.cm)}" r="${rad}" fill="var(--brick)"><title>${r.id} 정답성 ${r.cm.toFixed(1)}</title></circle>`;
+    if (r.fm != null) g += `<circle cx="${cx}" cy="${y(r.fm)}" r="${rad}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"><title>${r.id} 충실도 ${r.fm.toFixed(1)}</title></circle>`;
+    g += `<rect x="${cx-step/2+1}" y="${H-B+8}" width="${step-2}" height="8" fill="${CAUSE[r.cause][1]}"/>`;
+    if (step >= 26 || i % 2 === 0) g += `<text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="12">${r.id.slice(1)}</text>`;
+  });
+  const gap = order.filter(r => r.fm != null && r.fm - r.cm >= 1).length;
+  g += `<text x="${W-R}" y="${y(0.5)}" text-anchor="end" font-weight="700">충실도와 1점 이상 벌어진 문항 ${gap}개</text>`;
+  s.innerHTML = g;
+}
+
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d; D.versions.forEach(prep);
+  $('tabs').innerHTML = D.versions.map((v,i) => `<button type="button" id="tab-${v.label}">${esc(NAME[v.label])} <span style="font-weight:400">· ${esc(v.chunking)}</span></button>`).join('');
+  document.querySelectorAll('#tabs button').forEach((b,i) => b.onclick = () => { cur = i; view(); });
+  $('setup').textContent = `설정: policy.pdf 294쪽 중 랜덤 ${D.pages.length}쪽(seed ${D.seed}) · 문제는 리프 섹션 ${D.n_leaf}개 중 80자 이상 ${D.n_leaf_ok}개에서 40개를 뽑아 ${D.model}로 생성 · RAG는 같은 100쪽, hybrid→rerank Top-5, 청크 필터 ${D.threshold}, 보류 기준·이웃 확장 끔 · 문항마다 ${D.runs}회 반복 · 채점: 충실도(검색 문서 대비), 정답성(모범 답 대비), 둘 다 ${D.model}`;
+  top(); view();
+  ro = new ResizeObserver(draw); ro.observe(s);
+}).catch(e => { $('lede').textContent = '데이터(data.json)를 불러오지 못했습니다: ' + e.message; });
+}
+</script>

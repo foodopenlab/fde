@@ -1,0 +1,100 @@
+{"id": "c001", "inquiry": "모니터 화면에 갑자기 보라색 세로줄이 생기면서 깜빡입니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c002", "inquiry": "사내 VPN에 연결하면 10초쯤 뒤에 자동으로 끊깁니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "서비스가 정상 동작하지 않는 상태", "tags": ["네트워크"]}
+{"id": "c003", "inquiry": "아웃룩에서 보낸 메일이 전부 임시보관함에 남아 있고 발송되지 않습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "서비스가 정상 동작하지 않는 상태", "tags": ["메일"]}
+{"id": "c004", "inquiry": "노트북 배터리가 완충해도 30분이면 방전됩니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c005", "inquiry": "회계 시스템 결산 화면에서 저장을 누르면 응답 없음 상태가 됩니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "시스템이 정상 동작하지 않는 상태", "tags": ["업무시스템"]}
+{"id": "c006", "inquiry": "키보드에서 숫자패드만 입력이 안 됩니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c007", "inquiry": "사내 위키 페이지가 404로 뜹니다. 어제까지는 멀쩡했습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "동작하던 것이 안 되는 상태", "tags": ["웹서비스"]}
+{"id": "c008", "inquiry": "줌 회의 중에 제 마이크 소리가 상대방에게 전달되지 않습니다", "label": "장애", "difficulty": "medium", "rival": "사용법", "rule": "설정 방법을 묻는 것이 아니라 전달되지 않는 상태를 알림", "tags": ["협업도구"]}
+{"id": "c009", "inquiry": "공유 폴더에 접근하면 네트워크 경로를 찾을 수 없다고 나옵니다", "label": "장애", "difficulty": "medium", "rival": "권한", "rule": "권한 거부가 아니라 경로 탐색 실패이므로 동작 실패", "tags": ["파일서버"]}
+{"id": "c010", "inquiry": "프린터에서 인쇄물이 전부 흐릿하게 나옵니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["주변기기"]}
+{"id": "c011", "inquiry": "노트북이 절전모드에서 깨어나면 와이파이가 안 잡힙니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "동작하던 것이 안 되는 상태", "tags": ["네트워크"]}
+{"id": "c012", "inquiry": "ERP 로그인할 때 비밀번호가 분명히 맞는데 계속 틀렸다고 나옵니다", "label": "장애", "difficulty": "hard", "rival": "권한", "rule": "계정 부여·회수 요청이 아니라 인증이 오작동하는 상태", "tags": ["계정", "경계사례"]}
+{"id": "c013", "inquiry": "엑셀 파일을 열면 응답 없음으로 5분 정도 멈췄다가 돌아옵니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "정상 동작하지 않는 상태", "tags": ["오피스"]}
+{"id": "c014", "inquiry": "사내 메신저가 실행하자마자 바로 종료됩니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "정상 동작하지 않는 상태", "tags": ["협업도구"]}
+{"id": "c015", "inquiry": "듀얼 모니터 중 오른쪽 화면만 신호 없음으로 나옵니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c016", "inquiry": "웹메일에서 첨부파일 다운로드가 0%에서 더 진행되지 않습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "정상 동작하지 않는 상태", "tags": ["메일"]}
+{"id": "c017", "inquiry": "노트북에서 소리가 전혀 나지 않습니다. 음소거 상태는 아닙니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c018", "inquiry": "사내 포털 접속이 간헐적으로 타임아웃됩니다. 하루 5~6회 정도입니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "서비스가 정상 동작하지 않는 상태", "tags": ["웹서비스"]}
+{"id": "c019", "inquiry": "어제 설치된 보안 프로그램 때문인지 부팅이 두 배 느려졌습니다", "label": "장애", "difficulty": "medium", "rival": null, "rule": "원인 추정이 섞여 있으나 알리는 내용은 성능 저하 상태", "tags": ["보안"]}
+{"id": "c020", "inquiry": "그룹웨어 전자결재에서 상신 버튼을 눌러도 아무 반응이 없습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "정상 동작하지 않는 상태", "tags": ["업무시스템"]}
+{"id": "c021", "inquiry": "외장 하드를 연결해도 탐색기에 나타나지 않습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["주변기기"]}
+{"id": "c022", "inquiry": "화상회의에서 화면 공유를 하면 상대방에게 검은 화면만 보인다고 합니다", "label": "장애", "difficulty": "medium", "rival": "사용법", "rule": "공유 방법을 묻는 것이 아니라 공유가 실패하는 상태", "tags": ["협업도구"]}
+{"id": "c023", "inquiry": "다른 사이트는 되는데 특정 외부 사이트만 접속이 안 됩니다", "label": "장애", "difficulty": "medium", "rival": null, "rule": "서비스가 정상 동작하지 않는 상태", "tags": ["네트워크"]}
+{"id": "c024", "inquiry": "백업 스케줄러가 3일째 실패 로그만 남기고 있습니다", "label": "장애", "difficulty": "medium", "rival": null, "rule": "시스템이 정상 동작하지 않는 상태", "tags": ["인프라"]}
+{"id": "c025", "inquiry": "노트북 터치패드가 클릭은 되는데 커서가 움직이지 않습니다", "label": "장애", "difficulty": "easy", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c026", "inquiry": "회의실 TV와 노트북을 HDMI로 연결해도 화면이 인식되지 않습니다", "label": "장애", "difficulty": "easy", "rival": "사용법", "rule": "연결 방법 질문이 아니라 연결했는데 안 되는 상태", "tags": ["회의실"]}
+{"id": "c027", "inquiry": "사내 시스템 접속 시 인증서가 만료됐다며 브라우저가 경고를 띄웁니다", "label": "장애", "difficulty": "hard", "rival": "권한", "rule": "계정·권한 부여 요청이 아니라 인증서 상태로 인한 동작 이상", "tags": ["보안", "경계사례"]}
+{"id": "c028", "inquiry": "업무용 태블릿이 충전 중일 때만 터치가 먹통이 됩니다", "label": "장애", "difficulty": "medium", "rival": null, "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c029", "inquiry": "파일 서버에 업로드하면 용량 초과라고 나오는데 여유 공간은 충분합니다", "label": "장애", "difficulty": "medium", "rival": null, "rule": "시스템이 정상 동작하지 않는 상태", "tags": ["파일서버"]}
+{"id": "c030", "inquiry": "출퇴근 기록기에 사번을 찍어도 인식이 되지 않습니다", "label": "장애", "difficulty": "medium", "rival": "기타", "rule": "장비가 정상 동작하지 않는 상태", "tags": ["하드웨어"]}
+{"id": "c031", "inquiry": "재무 시스템 조회 권한을 신청하려면 어떤 절차를 밟아야 하나요?", "label": "권한", "difficulty": "hard", "rival": "사용법", "rule": "절차를 묻더라도 최종 목적이 권한 취득이면 권한", "tags": ["경계사례"]}
+{"id": "c032", "inquiry": "퇴사자 계정의 메일함 접근 권한을 저에게 위임해 주세요", "label": "권한", "difficulty": "easy", "rival": null, "rule": "접근 권한 부여 요청", "tags": ["계정"]}
+{"id": "c033", "inquiry": "Figma 라이선스를 디자인팀 신규 입사자에게 할당해 주세요", "label": "권한", "difficulty": "easy", "rival": null, "rule": "라이선스 부여 요청", "tags": ["라이선스"]}
+{"id": "c034", "inquiry": "공유 드라이브 마케팅 폴더에 쓰기 권한이 필요합니다", "label": "권한", "difficulty": "easy", "rival": null, "rule": "접근 권한 부여 요청", "tags": ["파일서버"]}
+{"id": "c035", "inquiry": "개발 DB에 읽기 전용 계정을 하나 발급해 주실 수 있나요?", "label": "권한", "difficulty": "easy", "rival": null, "rule": "계정 발급 요청", "tags": ["계정"]}
+{"id": "c036", "inquiry": "제 계정이 잠겼습니다. 해제 부탁드립니다", "label": "권한", "difficulty": "hard", "rival": "장애", "rule": "장비·서비스 고장이 아니라 계정 상태 변경 요청", "tags": ["계정", "경계사례"]}
+{"id": "c037", "inquiry": "VPN 사용 승인을 받으려면 누구 결재가 필요한가요?", "label": "권한", "difficulty": "medium", "rival": "사용법", "rule": "승인 절차 질문이며 목적이 사용 승인 취득", "tags": ["승인"]}
+{"id": "c038", "inquiry": "프로그램을 설치해야 하는데 관리자 권한이 없다고 나옵니다", "label": "권한", "difficulty": "medium", "rival": "장애", "rule": "권한 부족이 원인이며 요청은 권한 확보", "tags": ["경계사례"]}
+{"id": "c039", "inquiry": "팀을 옮겨서 영업팀 권한을 회수하고 재무팀 권한으로 변경해 주세요", "label": "권한", "difficulty": "easy", "rival": null, "rule": "권한 부여·회수 요청", "tags": ["계정"]}
+{"id": "c040", "inquiry": "외부 협력사 직원에게 임시 계정을 만들어 줄 수 있나요?", "label": "권한", "difficulty": "easy", "rival": null, "rule": "계정 생성 요청", "tags": ["계정"]}
+{"id": "c041", "inquiry": "사내 깃랩 저장소에 maintainer 권한이 필요합니다", "label": "권한", "difficulty": "easy", "rival": null, "rule": "접근 권한 부여 요청", "tags": ["개발"]}
+{"id": "c042", "inquiry": "라이선스가 만료되어 포토샵이 실행되지 않습니다", "label": "권한", "difficulty": "hard", "rival": "장애", "rule": "실행 실패 상태이나 원인과 요청이 라이선스 부여에 해당", "tags": ["라이선스", "경계사례"]}
+{"id": "c043", "inquiry": "제 사번으로 발급된 SSO 토큰을 초기화해 주세요", "label": "권한", "difficulty": "medium", "rival": null, "rule": "계정 자격증명 관련 요청", "tags": ["계정"]}
+{"id": "c044", "inquiry": "인사 평가 시스템에 들어갔는데 평가자 메뉴가 보이지 않습니다", "label": "권한", "difficulty": "hard", "rival": "장애", "rule": "화면 오류가 아니라 권한 미부여로 인한 메뉴 미노출", "tags": ["경계사례"]}
+{"id": "c045", "inquiry": "신규 입사자 3명 계정 생성 요청드립니다. 명단은 첨부했습니다", "label": "권한", "difficulty": "easy", "rival": null, "rule": "계정 생성 요청", "tags": ["계정"]}
+{"id": "c046", "inquiry": "재택근무용 원격 데스크톱 접속 허가를 받고 싶습니다", "label": "권한", "difficulty": "easy", "rival": null, "rule": "접근 허가 요청", "tags": ["승인"]}
+{"id": "c047", "inquiry": "회계 마감 기간에만 쓰는 임시 권한을 다시 열어 주세요", "label": "권한", "difficulty": "easy", "rival": null, "rule": "권한 부여 요청", "tags": ["계정"]}
+{"id": "c048", "inquiry": "공용 계정 비밀번호가 변경됐다는데 저도 공유받을 수 있을까요?", "label": "권한", "difficulty": "medium", "rival": "기타", "rule": "계정 접근 자격 요청", "tags": ["계정"]}
+{"id": "c049", "inquiry": "보안 그룹에서 제가 빠진 것 같은데 다시 추가해 주세요", "label": "권한", "difficulty": "medium", "rival": "장애", "rule": "그룹 멤버십은 접근 권한 범주", "tags": ["계정"]}
+{"id": "c050", "inquiry": "제가 쓰던 테스트 서버 sudo 권한이 사라졌습니다", "label": "권한", "difficulty": "hard", "rival": "장애", "rule": "사라졌다는 표현이지만 대상이 권한이므로 권한 회복 요청", "tags": ["경계사례"]}
+{"id": "c051", "inquiry": "협력사 포털 계정 유효기간을 6개월 연장해 주세요", "label": "권한", "difficulty": "easy", "rival": null, "rule": "계정 유효기간 연장 요청", "tags": ["계정"]}
+{"id": "c052", "inquiry": "부서 공유 메일함을 제 아웃룩에 추가하려면 권한 신청이 따로 필요한가요?", "label": "권한", "difficulty": "hard", "rival": "사용법", "rule": "추가 방법이 아니라 권한 신청 필요 여부를 묻고 있음", "tags": ["경계사례"]}
+{"id": "c053", "inquiry": "엑셀에서 특정 열만 고정해 두고 스크롤하는 방법이 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 사용 방법 질문", "tags": ["오피스"]}
+{"id": "c054", "inquiry": "아웃룩에서 부재중 자동 회신을 설정하려면 어떻게 하나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "설정 방법 질문", "tags": ["메일"]}
+{"id": "c055", "inquiry": "팀즈에서 회의를 녹화하려면 어디를 눌러야 하나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 사용 방법 질문", "tags": ["협업도구"]}
+{"id": "c056", "inquiry": "사내 메신저 상태를 자리비움으로 고정해 두는 설정이 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "설정 방법 질문", "tags": ["협업도구"]}
+{"id": "c057", "inquiry": "PDF 파일 여러 개를 하나로 합치는 방법을 알려주세요", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 사용 방법 질문", "tags": ["오피스"]}
+{"id": "c058", "inquiry": "노트북 화면을 회의실 TV에 무선으로 띄우는 방법이 궁금합니다", "label": "사용법", "difficulty": "medium", "rival": "장애", "rule": "실패를 알리는 것이 아니라 방법을 묻는 질문", "tags": ["회의실"]}
+{"id": "c059", "inquiry": "그룹웨어에서 전자결재 양식을 즐겨찾기에 등록할 수 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 존재 여부와 사용 방법 질문", "tags": ["업무시스템"]}
+{"id": "c060", "inquiry": "비밀번호를 주기적으로 바꾸라고 하는데 변경 화면이 어디에 있나요?", "label": "사용법", "difficulty": "hard", "rival": "권한", "rule": "권한 취득이 아니라 기존 계정의 설정 화면 위치 질문", "tags": ["계정", "경계사례"]}
+{"id": "c061", "inquiry": "엑셀 피벗테이블에서 날짜를 월 단위로 묶는 방법이 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 사용 방법 질문", "tags": ["오피스"]}
+{"id": "c062", "inquiry": "게스트 와이파이 비밀번호와 연결 방법을 알려주세요", "label": "사용법", "difficulty": "medium", "rival": "권한", "rule": "계정 부여가 아니라 공개된 접속 방법 안내 요청", "tags": ["네트워크"]}
+{"id": "c063", "inquiry": "깃랩에서 머지 리퀘스트에 리뷰어를 지정하는 방법이 궁금합니다", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 사용 방법 질문", "tags": ["개발"]}
+{"id": "c064", "inquiry": "아웃룩에서 받은 메일을 규칙으로 자동 분류하고 싶습니다", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 설정 방법 질문", "tags": ["메일"]}
+{"id": "c065", "inquiry": "줌에서 가상 배경을 쓰려면 어떤 설정을 켜야 하나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "설정 방법 질문", "tags": ["협업도구"]}
+{"id": "c066", "inquiry": "워드에서 목차를 자동으로 생성하는 기능이 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 존재 여부와 사용 방법 질문", "tags": ["오피스"]}
+{"id": "c067", "inquiry": "사내 VPN 클라이언트에 프로필을 추가하는 방법을 알려주세요", "label": "사용법", "difficulty": "medium", "rival": "권한", "rule": "접속 허가가 아니라 클라이언트 설정 방법 질문", "tags": ["네트워크"]}
+{"id": "c068", "inquiry": "공유 드라이브에서 실수로 삭제한 파일을 복구할 수 있나요?", "label": "사용법", "difficulty": "medium", "rival": "장애", "rule": "시스템 오작동이 아니라 복구 기능 사용 가능 여부 질문", "tags": ["파일서버"]}
+{"id": "c069", "inquiry": "듀얼 모니터에서 주 모니터를 바꾸는 설정은 어디에 있나요?", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "설정 방법 질문", "tags": ["하드웨어"]}
+{"id": "c070", "inquiry": "엑셀 매크로를 실행하면 보안 경고가 뜨는데 허용하려면 어떻게 하나요?", "label": "사용법", "difficulty": "hard", "rival": "권한", "rule": "권한 신청이 아니라 로컬 보안 설정 조작 방법 질문", "tags": ["보안", "경계사례"]}
+{"id": "c071", "inquiry": "팀즈 채널에 외부 게스트를 초대하는 방법이 있나요?", "label": "사용법", "difficulty": "hard", "rival": "권한", "rule": "본인 권한 요청이 아니라 초대 기능 사용 방법 질문", "tags": ["협업도구", "경계사례"]}
+{"id": "c072", "inquiry": "사내 포털에서 급여명세서를 PDF로 내려받는 메뉴 위치가 궁금합니다", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "기능 위치와 사용 방법 질문", "tags": ["업무시스템"]}
+{"id": "c073", "inquiry": "노트북 하드디스크 암호화를 켜는 절차를 알려주세요", "label": "사용법", "difficulty": "medium", "rival": "권한", "rule": "권한 취득이 아니라 기능 활성화 절차 질문", "tags": ["보안"]}
+{"id": "c074", "inquiry": "프린터를 기본 프린터로 지정하는 방법을 알려주세요", "label": "사용법", "difficulty": "easy", "rival": null, "rule": "설정 방법 질문", "tags": ["주변기기"]}
+{"id": "c075", "inquiry": "IT 자산 실사는 언제 진행되나요?", "label": "기타", "difficulty": "easy", "rival": null, "rule": "요청은 분명하나 장애·권한·사용법 어디에도 맞지 않음", "tags": ["자산"]}
+{"id": "c076", "inquiry": "신규 노트북 지급 신청은 어느 양식으로 하나요?", "label": "기타", "difficulty": "medium", "rival": "권한", "rule": "접근 권한이 아니라 장비 지급 행정 절차", "tags": ["자산"]}
+{"id": "c077", "inquiry": "퇴사 예정인데 장비 반납 절차를 알려주세요", "label": "기타", "difficulty": "easy", "rival": "사용법", "rule": "기능 사용법이 아니라 행정 절차 안내", "tags": ["자산"]}
+{"id": "c078", "inquiry": "사내 보안 교육 이수 기한이 언제까지인가요?", "label": "기타", "difficulty": "easy", "rival": null, "rule": "요청은 분명하나 세 범주에 맞지 않음", "tags": ["행정"]}
+{"id": "c079", "inquiry": "모니터 한 대를 추가로 받을 수 있는지 문의드립니다", "label": "기타", "difficulty": "medium", "rival": "권한", "rule": "접근 권한이 아니라 장비 지급 요청", "tags": ["자산"]}
+{"id": "c080", "inquiry": "IT 헬프데스크 운영 시간이 어떻게 되나요?", "label": "기타", "difficulty": "easy", "rival": null, "rule": "요청은 분명하나 세 범주에 맞지 않음", "tags": ["행정"]}
+{"id": "c081", "inquiry": "사용하지 않는 공유기는 어디에 맡겨서 폐기하면 되나요?", "label": "기타", "difficulty": "easy", "rival": null, "rule": "행정 절차 질문", "tags": ["자산"]}
+{"id": "c082", "inquiry": "노트북 사양 업그레이드에 예산 집행이 가능한지 궁금합니다", "label": "기타", "difficulty": "medium", "rival": null, "rule": "행정·예산 질문", "tags": ["행정"]}
+{"id": "c083", "inquiry": "사내에서 쓸 소프트웨어 구매 요청은 어느 부서로 보내야 하나요?", "label": "기타", "difficulty": "medium", "rival": "권한", "rule": "라이선스 부여 요청이 아니라 구매 창구 질문", "tags": ["행정"]}
+{"id": "c084", "inquiry": "지난번에 교체해 주신 키보드 모델명이 무엇이었는지 알 수 있을까요?", "label": "기타", "difficulty": "medium", "rival": null, "rule": "이력 조회 요청", "tags": ["자산"]}
+{"id": "c085", "inquiry": "재택근무 시 인터넷 비용 지원 규정이 있나요?", "label": "기타", "difficulty": "hard", "rival": "빈값", "rule": "IT 담당 업무인지 애매해도 요청이 분명하므로 기타", "tags": ["행정", "경계사례"]}
+{"id": "c086", "inquiry": "회의실 예약 시스템 사용 통계를 받아볼 수 있나요?", "label": "기타", "difficulty": "medium", "rival": "사용법", "rule": "기능 사용 방법이 아니라 데이터 제공 요청", "tags": ["업무시스템"]}
+{"id": "c087", "inquiry": "사내 장비를 분실했을 때 신고 절차가 궁금합니다", "label": "기타", "difficulty": "easy", "rival": null, "rule": "행정 절차 질문", "tags": ["자산"]}
+{"id": "c088", "inquiry": "올해 윈도우 11 전사 전환 일정이 공지된 게 있나요?", "label": "기타", "difficulty": "medium", "rival": null, "rule": "일정 공지 여부 질문", "tags": ["행정"]}
+{"id": "c089", "inquiry": "개인 노트북을 업무에 사용해도 되는지 규정을 확인하고 싶습니다", "label": "기타", "difficulty": "hard", "rival": "권한", "rule": "권한 신청이 아니라 사내 규정 확인 요청", "tags": ["행정", "경계사례"]}
+{"id": "c090", "inquiry": "담당자분 연결 부탁드려요", "label": "기타", "difficulty": "hard", "rival": "빈값", "rule": "요청(담당자 연결)은 특정되므로 빈값 두 조건을 동시에 만족하지 않음", "tags": ["경계사례"]}
+{"id": "c091", "inquiry": "확인 부탁드립니다", "label": "빈값", "difficulty": "easy", "rival": null, "rule": "인용할 근거 없음 + 요청 특정 불가", "tags": ["모호"]}
+{"id": "c092", "inquiry": "안 됩니다", "label": "빈값", "difficulty": "easy", "rival": "장애", "rule": "무엇이 안 되는지 특정 불가", "tags": ["모호"]}
+{"id": "c093", "inquiry": "아까 말씀드린 건 어떻게 됐나요?", "label": "빈값", "difficulty": "easy", "rival": null, "rule": "대상이 특정되지 않는 진행 상황 질문", "tags": ["모호"]}
+{"id": "c094", "inquiry": "급해요 도와주세요", "label": "빈값", "difficulty": "easy", "rival": null, "rule": "인용할 근거 없음 + 요청 특정 불가", "tags": ["모호"]}
+{"id": "c095", "inquiry": "이거 되나요?", "label": "빈값", "difficulty": "easy", "rival": "사용법", "rule": "무엇을 묻는지 특정 불가", "tags": ["모호"]}
+{"id": "c096", "inquiry": "어제 요청드린 거 오늘 가능할까요?", "label": "빈값", "difficulty": "medium", "rival": null, "rule": "요청 대상이 특정되지 않음", "tags": ["모호"]}
+{"id": "c097", "inquiry": "문의드립니다", "label": "빈값", "difficulty": "easy", "rival": null, "rule": "인용할 근거 없음 + 요청 특정 불가", "tags": ["모호"]}
+{"id": "c098", "inquiry": "그쪽에서 처리해 주신다고 하셨는데요", "label": "빈값", "difficulty": "medium", "rival": null, "rule": "대상이 특정되지 않음", "tags": ["모호"]}
+{"id": "c099", "inquiry": "혹시 지금 가능하신가요?", "label": "빈값", "difficulty": "medium", "rival": null, "rule": "무엇이 가능한지 특정 불가", "tags": ["모호"]}
+{"id": "c100", "inquiry": "아까 그거 말인데요, 지금도 그러네요", "label": "빈값", "difficulty": "hard", "rival": "장애", "rule": "증상을 암시하지만 대상·현상 모두 인용 불가", "tags": ["모호", "경계사례"]}

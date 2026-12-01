@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>약관 벡터 검색 데모 — Chroma · multilingual-e5-small</title>
+<style>
+:root{--bg:#f6f6f4;--panel:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e2e1dc;--acc:#2f5bd3;--warn:#b0601a}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--panel:#1f1f1d;--ink:#ecebe6;--mute:#9a9992;--line:#34332f;--acc:#7f9cff;--warn:#e39a55}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column}
+header{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:15px;margin:0}
+.sub{font-size:12px;color:var(--mute)}
+main{flex:1;display:grid;grid-template-columns:1.25fr 1fr;min-height:0}
+.left,.right{display:flex;flex-direction:column;min-height:0}
+.left{border-right:1px solid var(--line)}
+.controls{padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+input[type=search]{flex:1;min-width:200px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=range]{width:180px;padding:0}
+.thv{font-variant-numeric:tabular-nums;min-width:3.5em;display:inline-block}
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qs button{font-size:12px;padding:3px 8px;border-radius:999px}
+.qs button.out{border-style:dashed;color:var(--warn)}
+.results{flex:1;overflow:auto;padding:12px 16px}
+.status{font-size:12px;color:var(--mute);margin-bottom:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;transition:opacity .15s}
+.card.dim{opacity:.32}
+.card .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.tag{padding:1px 6px;border-radius:4px;border:1px solid var(--line);background:var(--bg);font-variant-numeric:tabular-nums}
+.rank{font-weight:700}
+.score{border-color:var(--acc);font-weight:600}
+.bar{display:inline-block;width:60px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--acc)}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,Menlo,monospace;margin:0;padding:8px 10px}
+.empty{padding:40px;text-align:center;color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs .sub{margin-left:auto}
+.list{flex:1;overflow:auto;padding:10px 12px}
+.chunk{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin-bottom:6px}
+.chunk.hit{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chunk .m{display:flex;gap:6px;flex-wrap:wrap;padding:5px 10px;border-bottom:1px solid var(--line);font-size:11px}
+.none{color:var(--mute);font-style:italic}
+</style></head><body>
+<header>
+  <h1>약관 벡터 검색 데모</h1>
+  <div class="sub">policy.pdf 36~45쪽 · Chroma 컬렉션 <b>policy</b> (코사인) · intfloat/multilingual-e5-small · 유사도 = 1 − 코사인 거리</div>
+</header>
+<main>
+  <section class="left">
+    <div class="controls">
+      <form class="row" id="f">
+        <input type="search" id="q" placeholder="질문을 입력하세요 (예: 크라운치료는 어떤 치료인가요?)" autofocus>
+        <label>Top-k <select id="k"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
+        <button class="primary">검색</button>
+      </form>
+      <div class="row">
+        <label for="th">유사도 threshold</label>
+        <input type="range" id="th" min="0" max="1" step="0.01" value="0">
+        <span class="thv" id="thv">0.00</span>
+        <span class="sub">미만 결과는 흐리게 표시</span>
+      </div>
+      <div class="qs" id="qs"></div>
+    </div>
+    <div class="results"><div class="status" id="status">질문을 입력하거나 아래 테스트 질문을 눌러 보세요.</div><div id="res"></div></div>
+  </section>
+  <section class="right">
+    <div class="tabs"><button class="on">DB 청크 전체</button><span class="sub" id="cnt"></span></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last = null;
+
+function clauseTag(c){ return c ? `<span class="tag">${esc(c)}</span>` : '<span class="tag none">조항 없음</span>'; }
+
+function render(){
+  if (!last) return;
+  const th = +$('th').value, rs = last.results;
+  const pass = rs.filter(r => r.score >= th).length;
+  $('status').textContent = `"${last.query}" · Top-${last.k} · threshold ${th.toFixed(2)} 이상 ${pass}개 · ${last.ms}ms`;
+  document.querySelectorAll('.chunk.hit').forEach(e => e.classList.remove('hit'));
+  if (!pass){ $('res').innerHTML = `<div class="empty">결과 없음<div class="sub">모든 결과의 유사도가 ${th.toFixed(2)} 미만입니다 (최고 ${rs.length ? rs[0].score.toFixed(4) : '-'})</div></div>`; return; }
+  $('res').innerHTML = rs.map((r,i) => `<div class="card ${r.score < th ? 'dim' : ''}">
+    <div class="m"><span class="tag rank">#${i+1}</span>
+      <span class="tag score">${r.score.toFixed(4)}</span><span class="bar"><i style="width:${Math.max(0,r.score)*100}%"></i></span>
+      <span class="tag">p.${r.page}</span>${clauseTag(r.clause)}<span class="tag">${esc(r.chunk_id)}</span></div>
+    <pre>${esc(r.text)}</pre></div>`).join('');
+  rs.filter(r => r.score >= th).forEach(r => { const el = document.getElementById('c-'+r.chunk_id); if (el) el.classList.add('hit'); });
+}
+
+async function search(q){
+  q = q.trim(); if (!q) return;
+  $('q').value = q;
+  $('status').textContent = '검색 중…';
+  const t0 = performance.now();
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&k=${$('k').value}`);
+    if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+    last = await res.json(); last.ms = Math.round(performance.now() - t0);
+    render();
+  } catch (e) { $('status').textContent = '검색 실패: ' + e.message; }
+}
+
+$('f').onsubmit = e => { e.preventDefault(); search($('q').value); };
+$('k').onchange = () => last && search(last.query);
+$('th').oninput = () => { $('thv').textContent = (+$('th').value).toFixed(2); render(); };
+
+fetch('/api/questions').then(r => r.json()).then(qs => {
+  $('qs').innerHTML = qs.map(q => `<button type="button" class="${q.in_policy ? '' : 'out'}" title="${q.in_policy ? '약관 내 질문' : '약관에 없는 질문 (in_policy=false)'}" data-q="${esc(q.question)}">${esc(q.id)} · ${esc(q.question)}</button>`).join('');
+  $('qs').querySelectorAll('button').forEach(b => b.onclick = () => search(b.dataset.q));
+});
+
+fetch('/api/chunks').then(r => r.json()).then(cs => {
+  $('cnt').textContent = `${cs.length}개 청크 · 검색 결과는 파란 테두리`;
+  $('list').innerHTML = cs.map(c => `<div class="chunk" id="c-${esc(c.chunk_id)}">
+    <div class="m"><span class="tag">${esc(c.chunk_id)}</span><span class="tag">p.${c.page}</span>${clauseTag(c.clause)}</div>
+    <pre>${esc(c.text)}</pre></div>`).join('');
+});
+</script></body></html>

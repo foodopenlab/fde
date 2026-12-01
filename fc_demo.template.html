@@ -1,0 +1,813 @@
+<title>Function Calling 워크플로우 데모</title>
+<style>
+  :root {
+    --ground: #eef1f4;
+    --surface: #ffffff;
+    --surface-2: #f7f9fa;
+    --surface-3: #eceff2;
+    --ink: #16202b;
+    --ink-soft: #46586a;
+    --ink-faint: #7c8c9b;
+    --rule: #d3dbe2;
+    --rule-soft: #e4eaef;
+    --accent: #0c6d77;
+    --s1: #25628f;
+    --s2: #0c6d77;
+    --s3: #8a5a12;
+    --s4: #5a4a9c;
+    --ok: #1f7a4d;
+    --warn: #9a6a00;
+    --err: #a53a2a;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+    --fs-xs: 0.72rem;
+    --fs-sm: 0.84rem;
+    --fs-base: 0.94rem;
+    --fs-lg: 1.1rem;
+    --fs-xl: 1.4rem;
+    --fs-2xl: 2rem;
+    --sp-1: 0.35rem;
+    --sp-2: 0.6rem;
+    --sp-3: 1rem;
+    --sp-4: 1.5rem;
+    --sp-5: 2.25rem;
+    --sp-6: 3.25rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0e151d; --surface: #161f29; --surface-2: #1b2631; --surface-3: #202c38;
+      --ink: #e4ecf2; --ink-soft: #a7b8c6; --ink-faint: #76889a;
+      --rule: #2b3a48; --rule-soft: #22303c;
+      --accent: #4fc3cc; --s1: #79b2dd; --s2: #4fc3cc; --s3: #d9a65c; --s4: #a493e6;
+      --ok: #5cc48c; --warn: #d9a65c; --err: #e38370;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0e151d; --surface: #161f29; --surface-2: #1b2631; --surface-3: #202c38;
+    --ink: #e4ecf2; --ink-soft: #a7b8c6; --ink-faint: #76889a;
+    --rule: #2b3a48; --rule-soft: #22303c;
+    --accent: #4fc3cc; --s1: #79b2dd; --s2: #4fc3cc; --s3: #d9a65c; --s4: #a493e6;
+    --ok: #5cc48c; --warn: #d9a65c; --err: #e38370;
+  }
+  :root[data-theme="light"] {
+    --ground: #eef1f4; --surface: #ffffff; --surface-2: #f7f9fa; --surface-3: #eceff2;
+    --ink: #16202b; --ink-soft: #46586a; --ink-faint: #7c8c9b;
+    --rule: #d3dbe2; --rule-soft: #e4eaef;
+    --accent: #0c6d77; --s1: #25628f; --s2: #0c6d77; --s3: #8a5a12; --s4: #5a4a9c;
+    --ok: #1f7a4d; --warn: #9a6a00; --err: #a53a2a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--font-sans); font-size: var(--fs-base); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 58rem; margin: 0 auto; padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    display: flex; flex-direction: column; gap: var(--sp-5);
+  }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0;
+  }
+  h1 { font-size: var(--fs-2xl); line-height: 1.2; margin: var(--sp-2) 0 var(--sp-2);
+       letter-spacing: -0.015em; text-wrap: balance; }
+  h2 {
+    font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-soft); margin: 0 0 var(--sp-3);
+    padding-bottom: var(--sp-2); border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: var(--sp-2);
+  }
+  h2 .hint { font-family: var(--font-sans); font-size: var(--fs-xs);
+             letter-spacing: 0; text-transform: none; color: var(--ink-faint);
+             margin-left: auto; }
+  .lede { color: var(--ink-soft); margin: 0; max-width: 42rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.4em;
+    font-family: var(--font-mono); font-size: var(--fs-xs);
+    padding: 0.25em 0.6em; border-radius: 2px;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink-soft);
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); }
+  .badge.live { color: var(--ok); border-color: var(--ok); }
+  .badge.live .dot { background: var(--ok); }
+  .badge.off { color: var(--warn); border-color: var(--warn); }
+  .badge.off .dot { background: var(--warn); }
+
+  /* ---------- 질문 선택 ---------- */
+  .qgroups { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .qgroup > .glabel {
+    font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-faint); display: block; margin-bottom: var(--sp-1);
+  }
+  .qlist { display: flex; flex-direction: column; gap: 1px; }
+  .qitem {
+    display: flex; align-items: flex-start; gap: var(--sp-2);
+    padding: 0.5rem var(--sp-2); background: var(--surface);
+    border: 1px solid var(--rule-soft); border-left: 2px solid var(--rule);
+    cursor: pointer; font-size: var(--fs-sm);
+  }
+  .qitem:hover { background: var(--surface-2); }
+  .qitem input { margin-top: 0.3em; accent-color: var(--accent); flex: none; }
+  .qitem:has(input:checked) { border-left-color: var(--accent); background: var(--surface-2); }
+  .qitem:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .qitem code { font-family: var(--font-mono); font-size: 0.9em; color: var(--ink-soft); }
+
+  .custom { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); flex-wrap: wrap; }
+  .custom input[type="text"] {
+    flex: 1 1 16rem; min-width: 0; padding: 0.5em 0.6em; font: inherit; font-size: var(--fs-sm);
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 2px;
+  }
+  .custom input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .controls { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; margin-top: var(--sp-3); }
+  button {
+    font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: 0.04em;
+    padding: 0.5em 1em; border-radius: 2px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--surface);
+  }
+  button.ghost { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .status { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); }
+
+  /* ---------- 파이프라인 ---------- */
+  .pipeline { display: flex; flex-direction: column; gap: 0; }
+  .stage {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-left: 3px solid var(--rule); border-radius: 3px;
+    padding: var(--sp-3) var(--sp-3) var(--sp-3);
+    opacity: 0.55; transition: opacity 0.2s, border-color 0.2s;
+  }
+  .stage[data-state="run"], .stage[data-state="done"] { opacity: 1; }
+  .stage[data-s="1"][data-state="run"], .stage[data-s="1"][data-state="done"] { border-left-color: var(--s1); }
+  .stage[data-s="2"][data-state="run"], .stage[data-s="2"][data-state="done"] { border-left-color: var(--s2); }
+  .stage[data-s="3"][data-state="run"], .stage[data-s="3"][data-state="done"] { border-left-color: var(--s3); }
+  .stage[data-s="4"][data-state="run"], .stage[data-s="4"][data-state="done"] { border-left-color: var(--s4); }
+  .stage[data-state="err"] { opacity: 1; border-left-color: var(--err); }
+
+  .shead { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
+  .snum { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em;
+          font-weight: 700; color: var(--ink-faint); }
+  .stage[data-s="1"] .snum { color: var(--s1); }
+  .stage[data-s="2"] .snum { color: var(--s2); }
+  .stage[data-s="3"] .snum { color: var(--s3); }
+  .stage[data-s="4"] .snum { color: var(--s4); }
+  .shead h3 { margin: 0; font-size: var(--fs-lg); letter-spacing: -0.01em; }
+  .sfile { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); }
+  .smeta { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2);
+           font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); flex: none; }
+  .stage[data-state="run"] .pulse { background: var(--accent); animation: beat 1s ease-in-out infinite; }
+  .stage[data-state="done"] .pulse { background: var(--ok); }
+  .stage[data-state="err"] .pulse { background: var(--err); }
+  @keyframes beat { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .stage[data-state="run"] .pulse { animation: none; }
+  }
+
+  .srow { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center;
+          padding-top: var(--sp-2); }
+  .rlabel { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--ink-faint); min-width: 3.5rem; }
+  .chip {
+    font-family: var(--font-mono); font-size: var(--fs-xs); padding: 0.22em 0.5em;
+    border-radius: 2px; background: var(--surface-2); border: 1px solid var(--rule);
+    color: var(--ink-soft); max-width: 100%; overflow-wrap: anywhere;
+  }
+  .chip.val { border-color: var(--accent); color: var(--accent); }
+  .chip.muted { opacity: 0.6; }
+
+  .flow { padding: var(--sp-2) 0 var(--sp-2) 1.1rem; position: relative;
+          display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+  .flow::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0;
+                  width: 1px; background: var(--rule); }
+  .flow.on::before { background: var(--accent); }
+  .flow .arrow { font-family: var(--font-mono); color: var(--ink-faint); font-size: var(--fs-sm); }
+  .flow.on .arrow { color: var(--accent); }
+
+  /* ---------- 도구 트랙 ---------- */
+  .tooltrack { margin-top: var(--sp-3); border: 1px dashed var(--rule);
+               border-radius: 3px; background: var(--surface-2); padding: var(--sp-2) var(--sp-3); }
+  .tooltrack .tt-head { font-family: var(--font-mono); font-size: var(--fs-xs);
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+    display: flex; gap: var(--sp-2); align-items: baseline; }
+  .tooltrack .tt-empty { font-size: var(--fs-sm); color: var(--ink-faint); padding: var(--sp-2) 0; }
+  .call { border-top: 1px solid var(--rule-soft); padding: var(--sp-2) 0; }
+  .call:first-of-type { border-top: 0; }
+  .call-head { display: flex; gap: var(--sp-2); align-items: baseline; flex-wrap: wrap;
+               font-family: var(--font-mono); font-size: var(--fs-sm); }
+  .call-idx { color: var(--s4); font-weight: 700; }
+  .call-name { font-weight: 600; }
+  .call-args { color: var(--ink-soft); overflow-wrap: anywhere; }
+  .call-ms { margin-left: auto; font-size: var(--fs-xs); color: var(--ink-faint); }
+  .call-res { display: flex; gap: var(--sp-2); align-items: baseline; flex-wrap: wrap;
+              font-size: var(--fs-sm); margin-top: var(--sp-1); }
+  .pill { font-family: var(--font-mono); font-size: var(--fs-xs); padding: 0.15em 0.45em;
+          border-radius: 2px; border: 1px solid; }
+  .pill.found { color: var(--ok); border-color: var(--ok); }
+  .pill.miss { color: var(--warn); border-color: var(--warn); }
+  details.raw { margin-top: var(--sp-1); }
+  details.raw summary { font-family: var(--font-mono); font-size: var(--fs-xs);
+    color: var(--ink-faint); cursor: pointer; }
+  details.raw summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  pre {
+    margin: var(--sp-1) 0 0; padding: var(--sp-2); overflow-x: auto;
+    background: var(--surface-3); border: 1px solid var(--rule-soft); border-radius: 2px;
+    font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.5;
+    white-space: pre; color: var(--ink-soft);
+  }
+  .out { margin-top: var(--sp-2); }
+  .out pre { white-space: pre-wrap; max-height: 24rem; overflow-y: auto; color: var(--ink); }
+
+  /* ---------- 프로토콜 인셋 ---------- */
+  .inset {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 3px;
+    padding: var(--sp-3); display: grid; gap: 1px;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+  .step { padding: var(--sp-2); background: var(--surface-2); }
+  .step .k { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--s4);
+             letter-spacing: 0.06em; }
+  .step .t { font-size: var(--fs-sm); margin-top: 0.1em; }
+  .step .d { font-size: var(--fs-xs); color: var(--ink-faint); }
+
+  .scroller { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm);
+          background: var(--surface); border: 1px solid var(--rule); }
+  th, td { padding: 0.5rem var(--sp-2); border-bottom: 1px solid var(--rule-soft); text-align: left; }
+  thead th { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em;
+             text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
+  td code, th code { font-family: var(--font-mono); font-size: 0.9em; }
+
+  .note { border-left: 2px solid var(--s3); padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+          color: var(--ink-soft); font-size: var(--fs-sm); }
+  .note strong { color: var(--ink); }
+  .err-box { border-left: 2px solid var(--err); padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+             color: var(--ink-soft); font-size: var(--fs-sm); }
+  code.inl { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2);
+             border: 1px solid var(--rule-soft); border-radius: 2px; padding: 0.1em 0.3em; }
+  @media (max-width: 36rem) {
+    .wrap { padding: var(--sp-4) var(--sp-3) var(--sp-5); gap: var(--sp-4); }
+    .rlabel { min-width: 100%; }
+    .smeta { margin-left: 0; width: 100%; }
+  }
+</style>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Anthropic Function Calling · 4-stage chain</p>
+    <h1>자산 DB를 조회하는 IT 문의 처리 체인</h1>
+    <p class="lede">
+      분류 → 추출 → 채점까지는 순수 프롬프트 체인입니다. 4단계에서 모델이
+      <strong>도구를 직접 호출</strong>해 로컬 자산 DB를 조회하고, 그 결과로 1차 안내를
+      작성합니다. 아래 데모는 실제로 모델을 호출하며, 도구 함수는 이 페이지 안에서
+      실행됩니다.
+    </p>
+    <p style="margin:var(--sp-3) 0 0"><span class="badge" id="cap"><span class="dot"></span><span id="capText">실행 환경 확인 중…</span></span></p>
+  </header>
+
+  <section>
+    <h2>Function calling 프로토콜 <span class="hint">4단계에서 반복되는 루프</span></h2>
+    <div class="inset">
+      <div class="step"><div class="k">1 · REQUEST</div><div class="t">도구 정의 + 입력 전송</div><div class="d">tools[] 에 name · description · input_schema</div></div>
+      <div class="step"><div class="k">2 · TOOL_USE</div><div class="t">모델이 호출을 요청</div><div class="d">stop_reason = tool_use, 인자는 모델이 결정</div></div>
+      <div class="step"><div class="k">3 · EXECUTE</div><div class="t">로컬에서 함수 실행</div><div class="d">assets_db.json 조회 — 모델은 DB를 못 봄</div></div>
+      <div class="step"><div class="k">4 · TOOL_RESULT</div><div class="t">결과를 되돌려줌</div><div class="d">tool_use_id 로 매칭해 같은 턴에 반환</div></div>
+      <div class="step"><div class="k">5 · REPEAT</div><div class="t">더 필요하면 2로</div><div class="d">asset의 os·model로 장애 재조회 (2-hop)</div></div>
+      <div class="step"><div class="k">6 · ANSWER</div><div class="t">최종 텍스트 생성</div><div class="d">도구가 준 값만으로 안내 작성</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>문의 선택 <span class="hint">분기별로 동작이 다릅니다</span></h2>
+    <div class="qgroups" id="qgroups"></div>
+    <div class="custom">
+      <input type="text" id="customQ" placeholder="직접 입력 (예: AST-5567 노트북 팬이 계속 최대로 돕니다)" aria-label="직접 입력한 문의">
+      <button class="ghost" id="useCustom" type="button">직접 입력 사용</button>
+    </div>
+    <div class="controls">
+      <button id="run" type="button" disabled>체인 실행</button>
+      <button class="ghost" id="stop" type="button" disabled>중지</button>
+      <span class="status" id="status">대기</span>
+    </div>
+    <div id="errBox"></div>
+  </section>
+
+  <section>
+    <h2>처리 과정 <span class="hint">실행하면 단계별로 채워집니다</span></h2>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+
+  <section>
+    <h2>도구 명세 <span class="hint">모델에게 전달되는 정의</span></h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>name</th><th>input_schema</th><th>반환</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>lookup_asset</code></td>
+            <td><code>{ asset_id: string }</code> <em>required</em></td>
+            <td>모델·OS·보유자·부서·상태·보증일·점검일·수리이력 / 미등록 시 <code>found:false</code></td>
+          </tr>
+          <tr>
+            <td><code>lookup_known_issues</code></td>
+            <td><code>{ os?: string, model?: string }</code></td>
+            <td>매칭 장애 목록 (증상·workaround·상태) / 없으면 <code>count:0</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>2-hop 설계.</strong> 원문에 OS가 없어도 <code class="inl">lookup_asset</code>이 돌려준
+      <code class="inl">os</code>·<code class="inl">model</code>로 장애를 다시 조회하므로, 추출 단계만으로는
+      찾을 수 없는 장애를 찾아냅니다. 반대로 <code class="inl">lookup_known_issues</code>의 매칭은
+      OS <em>또는</em> 모델 일치라 느슨합니다 — 무관한 건이 섞여 나오고, 그걸 걸러내는 책임이
+      모델에게 남습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2>로컬 DB <span class="hint">assets_db.json · 모델에게 직접 노출되지 않음</span></h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>asset_id</th><th>모델</th><th>OS</th><th>상태</th></tr></thead>
+        <tbody id="dbRows"></tbody>
+      </table>
+    </div>
+    <details class="raw" style="margin-top:var(--sp-2)">
+      <summary>알려진 장애 <span id="kiCount"></span>건 원본 보기</summary>
+      <pre id="kiRaw"></pre>
+    </details>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var P = JSON.parse(document.getElementById("payload").textContent);
+  var DB = P.db;
+  var PROMPTS = P.prompts;
+
+  // ---------------------------------------------------------------- 도구 구현
+  function lookupAsset(asset_id) {
+    var key = String(asset_id || "").trim().toUpperCase();
+    var rec = DB.assets[key];
+    if (!rec) return { found: false, asset_id: asset_id };
+    return Object.assign({ found: true }, rec);
+  }
+
+  function lookupKnownIssues(os, model) {
+    var hits = DB.known_issues.filter(function (i) {
+      return (os && i.affects.os.indexOf(os) !== -1) ||
+             (model && i.affects.model.indexOf(model) !== -1);
+    });
+    return { count: hits.length, issues: hits };
+  }
+
+  // ---------------------------------------------------------------- DOM 헬퍼
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function esc(v) { return typeof v === "string" ? v : JSON.stringify(v); }
+
+  // ---------------------------------------------------------------- 질문 목록
+  var qgroups = document.getElementById("qgroups");
+  var selected = P.inquiries.length ? P.inquiries[0].q : "";
+
+  P.groups.forEach(function (g) {
+    var box = el("div", "qgroup");
+    box.appendChild(el("span", "glabel", g.label));
+    var list = el("div", "qlist");
+    P.inquiries.filter(function (i) { return i.group === g.key; }).forEach(function (item) {
+      var lab = el("label", "qitem");
+      var radio = el("input");
+      radio.type = "radio";
+      radio.name = "q";
+      radio.value = item.q;
+      if (item.q === selected) radio.checked = true;
+      radio.addEventListener("change", function () {
+        selected = item.q;
+        document.getElementById("customQ").value = "";
+      });
+      lab.appendChild(radio);
+      lab.appendChild(el("span", null, item.q));
+      list.appendChild(lab);
+    });
+    box.appendChild(list);
+    qgroups.appendChild(box);
+  });
+
+  document.getElementById("useCustom").addEventListener("click", function () {
+    var v = document.getElementById("customQ").value.trim();
+    if (!v) return;
+    selected = v;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="q"]'), function (r) {
+      r.checked = false;
+    });
+    setStatus("직접 입력 선택됨");
+  });
+
+  // ---------------------------------------------------------------- DB 표
+  var rows = document.getElementById("dbRows");
+  Object.keys(DB.assets).forEach(function (k) {
+    var a = DB.assets[k];
+    var tr = el("tr");
+    [k, a.model, a.os, a.status].forEach(function (v, idx) {
+      var td = el("td");
+      if (idx === 0) { var c = el("code", null, v); td.appendChild(c); }
+      else td.textContent = v;
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+  document.getElementById("kiCount").textContent = DB.known_issues.length;
+  document.getElementById("kiRaw").textContent = JSON.stringify(DB.known_issues, null, 2);
+
+  // ---------------------------------------------------------------- 파이프라인 UI
+  var STAGES = [
+    { n: 1, name: "문의 분류", file: "llm_cls_v2.py", out: "분류" },
+    { n: 2, name: "정보 추출", file: "llm_extract_v2.py", out: "asset_id · os · 증상" },
+    { n: 3, name: "품질 채점", file: "llm_scoring_v2.py", out: "M1–M5 · 합계" },
+    { n: 4, name: "자산 조회 + 응답", file: "llm_fc.py", out: "1차 안내" }
+  ];
+  var pipeline = document.getElementById("pipeline");
+  var ui = {};
+
+  STAGES.forEach(function (s, i) {
+    var card = el("article", "stage");
+    card.dataset.s = String(s.n);
+    card.dataset.state = "idle";
+
+    var head = el("div", "shead");
+    head.appendChild(el("span", "snum", "STAGE " + s.n));
+    var h3 = el("h3", null, s.name);
+    head.appendChild(h3);
+    head.appendChild(el("code", "sfile", s.file));
+    var meta = el("div", "smeta");
+    var ms = el("span", null, "");
+    var pulse = el("span", "pulse");
+    meta.appendChild(ms);
+    meta.appendChild(pulse);
+    head.appendChild(meta);
+    card.appendChild(head);
+
+    var inRow = el("div", "srow");
+    inRow.appendChild(el("span", "rlabel", "입력"));
+    var inChips = el("span", "srow");
+    inChips.style.padding = "0";
+    inRow.appendChild(inChips);
+    card.appendChild(inRow);
+
+    var outRow = el("div", "srow");
+    outRow.appendChild(el("span", "rlabel", "출력"));
+    var outChips = el("span", "srow");
+    outChips.style.padding = "0";
+    outChips.appendChild(el("span", "chip muted", s.out));
+    outRow.appendChild(outChips);
+    card.appendChild(outRow);
+
+    var track = null, callList = null;
+    if (s.n === 4) {
+      track = el("div", "tooltrack");
+      var tth = el("div", "tt-head");
+      tth.appendChild(el("span", null, "도구 실행 순서"));
+      var cnt = el("span", null, "0회");
+      cnt.style.marginLeft = "auto";
+      tth.appendChild(cnt);
+      track.appendChild(tth);
+      callList = el("div");
+      callList.appendChild(el("div", "tt-empty", "아직 호출 없음"));
+      track.appendChild(callList);
+      card.appendChild(track);
+      track._count = cnt;
+    }
+
+    var outBox = el("div", "out");
+    var det = el("details", "raw");
+    det.appendChild(el("summary", null, "단계 출력 전문 보기"));
+    var pre = el("pre", null, "");
+    det.appendChild(pre);
+    outBox.appendChild(det);
+    outBox.style.display = "none";
+    card.appendChild(outBox);
+
+    pipeline.appendChild(card);
+
+    ui[s.n] = { card: card, ms: ms, inChips: inChips, outChips: outChips,
+                pre: pre, outBox: outBox, track: track, callList: callList };
+
+    if (i < STAGES.length - 1) {
+      var flow = el("div", "flow");
+      flow.appendChild(el("span", "arrow", "└─>"));
+      var payload = el("span", "chip muted", "전달 대기");
+      flow.appendChild(payload);
+      pipeline.appendChild(flow);
+      ui[s.n].flow = flow;
+      ui[s.n].payload = payload;
+    }
+  });
+
+  function resetUI() {
+    STAGES.forEach(function (s) {
+      var u = ui[s.n];
+      u.card.dataset.state = "idle";
+      u.ms.textContent = "";
+      u.inChips.textContent = "";
+      u.outChips.textContent = "";
+      u.outChips.appendChild(el("span", "chip muted", s.out));
+      u.pre.textContent = "";
+      u.outBox.style.display = "none";
+      if (u.flow) { u.flow.classList.remove("on"); u.payload.className = "chip muted";
+                    u.payload.textContent = "전달 대기"; }
+      if (u.callList) {
+        u.callList.textContent = "";
+        u.callList.appendChild(el("div", "tt-empty", "아직 호출 없음"));
+        u.track._count.textContent = "0회";
+      }
+    });
+    document.getElementById("errBox").textContent = "";
+  }
+
+  function setChips(node, items) {
+    node.textContent = "";
+    items.forEach(function (it) {
+      node.appendChild(el("span", "chip" + (it.val ? " val" : ""), it.text));
+    });
+  }
+  function setStatus(t) { document.getElementById("status").textContent = t; }
+
+  // ---------------------------------------------------------------- 파서
+  function tail(txt, marker) {
+    var i = txt.lastIndexOf(marker);
+    return i === -1 ? "" : txt.slice(i + marker.length).trim();
+  }
+  function between(txt, marker) {
+    var i = txt.indexOf(marker);
+    if (i === -1) return "";
+    var rest = txt.slice(i + marker.length);
+    var j = rest.indexOf("###");
+    return (j === -1 ? rest : rest.slice(0, j)).trim();
+  }
+  function field(block, key) {
+    var re = new RegExp("-\\s*\\*\\*" + key + "\\*\\*:\\s*(.+)");
+    var m = block.match(re);
+    return m ? m[1].trim() : "";
+  }
+
+  // ---------------------------------------------------------------- 실행
+  var sample = null;
+  var aborter = null;
+  var running = false;
+
+  function stageStart(n, inputs) {
+    var u = ui[n];
+    u.card.dataset.state = "run";
+    setChips(u.inChips, inputs);
+    return performance.now();
+  }
+  function stageDone(n, t0, text) {
+    var u = ui[n];
+    u.card.dataset.state = "done";
+    u.ms.textContent = Math.round(performance.now() - t0) + "ms";
+    u.pre.textContent = text;
+    u.outBox.style.display = "";
+  }
+  function stageErr(n, t0, msg) {
+    var u = ui[n];
+    u.card.dataset.state = "err";
+    u.ms.textContent = Math.round(performance.now() - t0) + "ms";
+    u.pre.textContent = msg;
+    u.outBox.style.display = "";
+  }
+  function handOff(n, text) {
+    var u = ui[n];
+    if (!u.flow) return;
+    u.flow.classList.add("on");
+    u.payload.className = "chip val";
+    u.payload.textContent = text;
+  }
+
+  function addCall(name, args, result, ms, idx) {
+    var u = ui[4];
+    if (idx === 1) u.callList.textContent = "";
+    var box = el("div", "call");
+    var head = el("div", "call-head");
+    head.appendChild(el("span", "call-idx", "#" + idx));
+    head.appendChild(el("span", "call-name", name));
+    head.appendChild(el("span", "call-args", "(" + Object.keys(args).map(function (k) {
+      return k + "=" + JSON.stringify(args[k]);
+    }).join(", ") + ")"));
+    head.appendChild(el("span", "call-ms", ms + "ms"));
+    box.appendChild(head);
+
+    var res = el("div", "call-res");
+    if (name === "lookup_asset") {
+      if (result.found) {
+        res.appendChild(el("span", "pill found", "found"));
+        res.appendChild(el("span", null, result.model + " / " + result.os + " · " + result.owner + " (" + result.dept + ")"));
+      } else {
+        res.appendChild(el("span", "pill miss", "not found"));
+        res.appendChild(el("span", null, "DB에 없는 자산번호"));
+      }
+    } else {
+      var hit = result.count > 0;
+      res.appendChild(el("span", "pill " + (hit ? "found" : "miss"), "count=" + result.count));
+      res.appendChild(el("span", null, hit ? result.issues.map(function (i) { return i.id; }).join(", ") : "매칭 없음"));
+    }
+    box.appendChild(res);
+
+    var det = el("details", "raw");
+    det.appendChild(el("summary", null, "반환 JSON"));
+    det.appendChild(el("pre", null, JSON.stringify(result, null, 2)));
+    box.appendChild(det);
+
+    u.callList.appendChild(box);
+    u.track._count.textContent = idx + "회";
+  }
+
+  function live(n) {
+    var u = ui[n];
+    return function (ev) {
+      u.outBox.style.display = "";
+      u.pre.textContent = ev.text;
+    };
+  }
+
+  var MODEL_OPTS = { model: P.model, modelTier: "quick" };
+
+  function callSample(prompt, extra) {
+    var opts = Object.assign({}, MODEL_OPTS, extra || {});
+    opts.signal = aborter.signal;
+    return sample(prompt, opts);
+  }
+
+  async function runChain(q) {
+    resetUI();
+    running = true;
+    aborter = new AbortController();
+    document.getElementById("run").disabled = true;
+    document.getElementById("stop").disabled = false;
+
+    try {
+      // --- 1단계 분류
+      setStatus("1/4 분류 중…");
+      var t = stageStart(1, [{ text: "<문의>" }]);
+      var r1 = await callSample(PROMPTS.cls + "\n\n<문의>\n" + q + "\n</문의>", { onText: live(1) });
+      var category = tail(r1.text, "### 5. 분류") || "빈값";
+      stageDone(1, t, r1.text);
+      setChips(ui[1].outChips, [{ text: "분류 = " + category, val: true }]);
+      handOff(1, "<분류>" + category + "</분류>");
+
+      // --- 2단계 추출
+      setStatus("2/4 정보 추출 중…");
+      t = stageStart(2, [{ text: "<분류>", val: true }, { text: "<문의>" }]);
+      var r2 = await callSample(
+        PROMPTS.extract + "\n\n<분류>" + category + "</분류>\n<문의>\n" + q + "\n</문의>",
+        { onText: live(2) });
+      var block = tail(r2.text, "### 5. 추출 결과");
+      var assetId = field(block, "asset_id");
+      var osVal = field(block, "os");
+      var symptom = field(block, "증상");
+      stageDone(2, t, r2.text);
+      setChips(ui[2].outChips, [
+        { text: "asset_id = " + (assetId || "?"), val: assetId && assetId !== "없음" },
+        { text: "os = " + (osVal || "?"), val: osVal && osVal !== "없음" },
+        { text: "증상 = " + ((symptom || "?").slice(0, 28)) }
+      ]);
+      handOff(2, "<추출> asset_id=" + (assetId || "?") + " </추출>");
+
+      // --- 3단계 채점
+      setStatus("3/4 채점 중…");
+      t = stageStart(3, [{ text: "<분류>", val: true }, { text: "<추출>", val: true }, { text: "<문의>" }]);
+      var r3 = await callSample(
+        PROMPTS.scoring + "\n\n<분류>" + category + "</분류>\n<추출>\n" + block +
+        "\n</추출>\n<문의>\n" + q + "\n</문의>",
+        { onText: live(3) });
+      var total = (tail(r3.text, "### 5. 점수표").match(/\|\s*\*\*합계\*\*\s*\|\s*\*\*(\d+)\*\*/) || [])[1];
+      var gaps = between(r3.text, "### 4. 보완 요청 항목");
+      stageDone(3, t, r3.text);
+      setChips(ui[3].outChips, [{ text: "합계 = " + (total !== undefined ? total + "/10" : "?"), val: true }]);
+      handOff(3, "<채점> 보완 요청 " + (gaps ? gaps.split("\n").length + "건" : "없음") + " </채점>");
+
+      // --- 4단계 function calling
+      setStatus("4/4 자산 조회 + 응답 생성 중…");
+      t = stageStart(4, [{ text: "<분류>", val: true }, { text: "<추출>", val: true },
+                         { text: "<채점>", val: true }, { text: "<문의>" }]);
+      var idx = 0;
+      var tools = [
+        {
+          name: "lookup_asset",
+          description: "사내 자산 관리 DB에서 자산번호로 장비 정보를 조회한다. 보유자, 부서, 모델명, OS, 상태, 보증 만료일, 최근 점검일, 수리 이력을 반환한다. DB에 없는 자산번호면 found=false를 반환한다.",
+          inputSchema: {
+            type: "object",
+            properties: { asset_id: { type: "string", description: "조회할 자산번호 (예: NB-20231045)" } },
+            required: ["asset_id"]
+          },
+          execute: function (input) {
+            var c0 = performance.now();
+            var out = lookupAsset(input.asset_id);
+            addCall("lookup_asset", input, out, Math.round(performance.now() - c0), ++idx);
+            return out;
+          }
+        },
+        {
+          name: "lookup_known_issues",
+          description: "알려진 장애(known issue) 목록에서 OS 또는 모델명에 해당하는 건을 조회한다. lookup_asset으로 얻은 os / model 값을 그대로 넣어 호출한다. 해당 건이 없으면 count=0을 반환한다.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              os: { type: "string", description: "운영체제 (예: Windows 11 23H2)" },
+              model: { type: "string", description: "장비 모델명 (예: ThinkPad T14 Gen4)" }
+            }
+          },
+          execute: function (input) {
+            var c0 = performance.now();
+            var out = lookupKnownIssues(input.os, input.model);
+            addCall("lookup_known_issues", input, out, Math.round(performance.now() - c0), ++idx);
+            return out;
+          }
+        }
+      ];
+
+      var r4 = await callSample(
+        PROMPTS.respond + "\n\n<분류>" + category + "</분류>\n<추출>\n" + block +
+        "\n</추출>\n<채점>\n보완 요청 항목:\n" + gaps + "\n</채점>\n<문의>\n" + q + "\n</문의>",
+        { tools: tools, onText: live(4) });
+      stageDone(4, t, r4.text);
+      setChips(ui[4].outChips, [
+        { text: "도구 호출 " + idx + "회", val: true },
+        { text: "응답 " + r4.text.length + "자" }
+      ]);
+      setStatus("완료 · 도구 " + idx + "회 호출" + (r4.modelApplied ? " · " + r4.modelApplied : ""));
+    } catch (e) {
+      var code = (e && e.code) || "error";
+      var msg = (e && e.message) || String(e);
+      if (code === "aborted") {
+        setStatus("중지됨");
+      } else {
+        setStatus("실패: " + code);
+        var box = document.getElementById("errBox");
+        box.textContent = "";
+        var p = el("p", "err-box");
+        p.textContent = code === "not_granted"
+          ? "모델 호출 권한이 거부되었습니다. 다이어그램과 프롬프트 구조는 그대로 확인할 수 있습니다."
+          : code === "rate_limited"
+            ? "호출 한도에 걸렸습니다. 잠시 후 다시 시도해 주세요."
+            : "오류: " + msg;
+        box.appendChild(p);
+      }
+      STAGES.forEach(function (s) {
+        if (ui[s.n].card.dataset.state === "run") stageErr(s.n, performance.now(), msg);
+      });
+    } finally {
+      running = false;
+      document.getElementById("run").disabled = !sample;
+      document.getElementById("stop").disabled = true;
+    }
+  }
+
+  document.getElementById("run").addEventListener("click", function () {
+    if (running || !sample) return;
+    var q = selected || (document.getElementById("customQ").value.trim());
+    if (!q) { setStatus("문의를 선택해 주세요"); return; }
+    runChain(q);
+  });
+  document.getElementById("stop").addEventListener("click", function () {
+    if (aborter) aborter.abort();
+  });
+
+  // ---------------------------------------------------------------- 역량 연결
+  var capBadge = document.getElementById("cap");
+  var capText = document.getElementById("capText");
+
+  (async function () {
+    var s = null;
+    try { s = await claude.use("sample"); } catch (e) { s = null; }
+    if (!s) {
+      capBadge.className = "badge off";
+      capText.textContent = "이 보기에서는 실행할 수 없습니다 (다이어그램만)";
+      document.getElementById("run").disabled = true;
+      setStatus("실행 불가");
+      return;
+    }
+    sample = s;
+    capBadge.className = "badge live";
+    capText.textContent = "실행 가능 · 모델 호출은 뷰어 권한으로 수행";
+    document.getElementById("run").disabled = false;
+    setStatus("대기 · 첫 실행 시 권한을 한 번 묻습니다");
+  })();
+})();
+</script>

@@ -1,0 +1,12 @@
+[
+  {"id": "q01", "question": "크라운치료는 어떤 치료를 말하나요?", "in_policy": true},
+  {"id": "q02", "question": "충전치료에 쓰이는 아말감은 무엇인가요?", "in_policy": true},
+  {"id": "q03", "question": "치열교정을 위해 이를 뽑으면 발치치료로 인정되나요?", "in_policy": true},
+  {"id": "q04", "question": "유치와 영구치는 어떻게 구분하나요?", "in_policy": true},
+  {"id": "q05", "question": "파노라마 촬영 보험금은 1년에 몇 번까지 받을 수 있나요?", "in_policy": true},
+  {"id": "q06", "question": "가입하고 1년 안에 크라운치료를 받으면 보험금이 깎이나요?", "in_policy": true},
+  {"id": "q07", "question": "한 치아에 크라운치료와 충전치료를 동시에 받으면 보험금은 어떻게 지급되나요?", "in_policy": true},
+  {"id": "q08", "question": "보험금 지급사유에 대해 회사와 합의가 안 되면 어떻게 하나요?", "in_policy": true},
+  {"id": "q09", "question": "임플란트 시술 비용은 1개당 얼마까지 보장되나요?", "in_policy": false},
+  {"id": "q10", "question": "해외여행 중 휴대품을 도난당하면 보상받을 수 있나요?", "in_policy": false}
+]

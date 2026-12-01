@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+venv_*/
+.venv/
+
+# Generated vector store (rebuild with build_chroma.py)
+chroma_db/
+
+# Logs
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# 원본 데이터 (레포에 올리지 않음 — README의 "데이터 준비" 참고)
+data/*.pdf
+eval2/subset.pdf

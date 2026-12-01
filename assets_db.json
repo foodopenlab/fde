@@ -1,0 +1,171 @@
+{
+  "assets": {
+    "NB-20231045": {
+      "asset_id": "NB-20231045",
+      "model": "ThinkPad X1 Carbon Gen11",
+      "os": "Windows 11 23H2",
+      "owner": "김민수",
+      "dept": "재무팀",
+      "status": "사용중",
+      "warranty_until": "2027-03-02",
+      "last_checked": "2026-11-18",
+      "repair_history": []
+    },
+    "AST-7781": {
+      "asset_id": "AST-7781",
+      "model": "MacBook Pro 14 M3",
+      "os": "macOS 14.5",
+      "owner": "이지은",
+      "dept": "디자인팀",
+      "status": "사용중",
+      "warranty_until": "2027-01-20",
+      "last_checked": "2026-10-30",
+      "repair_history": []
+    },
+    "PC-3310": {
+      "asset_id": "PC-3310",
+      "model": "Dell OptiPlex 7010",
+      "os": "Windows 10 22H2",
+      "owner": "박상우",
+      "dept": "영업팀",
+      "status": "사용중",
+      "warranty_until": "2026-12-31",
+      "last_checked": "2026-09-12",
+      "repair_history": [
+        { "date": "2026-06-04", "item": "메모리 모듈 교체" }
+      ]
+    },
+    "AST-0921": {
+      "asset_id": "AST-0921",
+      "model": "HP Z2 Tower G9",
+      "os": "Ubuntu 22.04",
+      "owner": "최예린",
+      "dept": "데이터팀",
+      "status": "사용중",
+      "warranty_until": "2027-07-15",
+      "last_checked": "2026-11-05",
+      "repair_history": []
+    },
+    "NB-88120": {
+      "asset_id": "NB-88120",
+      "model": "Galaxy Book3 Pro",
+      "os": "Windows 11 23H2",
+      "owner": "정하늘",
+      "dept": "인사팀",
+      "status": "사용중",
+      "warranty_until": "2026-11-30",
+      "last_checked": "2026-11-20",
+      "repair_history": []
+    },
+    "AST-5567": {
+      "asset_id": "AST-5567",
+      "model": "ThinkPad T14 Gen4",
+      "os": "Windows 10 22H2",
+      "owner": "한도윤",
+      "dept": "총무팀",
+      "status": "사용중",
+      "warranty_until": "2026-12-09",
+      "last_checked": "2026-08-22",
+      "repair_history": [
+        { "date": "2026-07-19", "item": "쿨링팬 청소" }
+      ]
+    },
+    "MB-4402": {
+      "asset_id": "MB-4402",
+      "model": "MacBook Air M2",
+      "os": "macOS 13.6",
+      "owner": "윤서아",
+      "dept": "마케팅팀",
+      "status": "사용중",
+      "warranty_until": "2026-12-01",
+      "last_checked": "2026-10-11",
+      "repair_history": []
+    },
+    "NB-3001": {
+      "asset_id": "NB-3001",
+      "model": "LG Gram 16",
+      "os": "Windows 11 23H2",
+      "owner": "조민재",
+      "dept": "개발팀",
+      "status": "사용중 (관리자 권한 미부여)",
+      "warranty_until": "2027-05-28",
+      "last_checked": "2026-11-14",
+      "repair_history": []
+    },
+    "PC-7120": {
+      "asset_id": "PC-7120",
+      "model": "Dell OptiPlex 5000",
+      "os": "Windows 10 22H2",
+      "owner": "미지정",
+      "dept": "IT운영팀",
+      "status": "반납 대기",
+      "warranty_until": "2026-10-01",
+      "last_checked": "2026-11-01",
+      "repair_history": [
+        { "date": "2026-05-02", "item": "SSD 교체" }
+      ]
+    }
+  },
+  "known_issues": [
+    {
+      "id": "KI-2026-014",
+      "title": "Windows 11 23H2 11월 보안 업데이트 후 부팅 실패",
+      "affects": {
+        "os": ["Windows 11 23H2"],
+        "model": ["ThinkPad X1 Carbon Gen11", "Galaxy Book3 Pro"]
+      },
+      "symptom": "업데이트 적용 후 재부팅 시 로고 화면에서 멈춤",
+      "workaround": "안전 모드 진입 후 KB5062xxx 제거, 이후 업데이트 일시 보류",
+      "status": "조사중",
+      "opened_at": "2026-11-19"
+    },
+    {
+      "id": "KI-2026-009",
+      "title": "macOS 14.5에서 USB-C 허브 경유 외부 모니터 미인식",
+      "affects": {
+        "os": ["macOS 14.5"],
+        "model": ["MacBook Pro 14 M3"]
+      },
+      "symptom": "허브에 연결한 외부 디스플레이가 목록에 표시되지 않음",
+      "workaround": "모니터를 본체 포트에 직결하거나 허브 펌웨어 1.4로 업데이트",
+      "status": "패치 대기",
+      "opened_at": "2026-10-28"
+    },
+    {
+      "id": "KI-2026-021",
+      "title": "Windows 10 22H2 그래픽 드라이버 27.20 블루스크린",
+      "affects": {
+        "os": ["Windows 10 22H2"],
+        "model": ["Dell OptiPlex 7010", "Dell OptiPlex 5000"]
+      },
+      "symptom": "디스플레이 드라이버 충돌로 하루 수 회 블루스크린",
+      "workaround": "드라이버를 26.20으로 롤백",
+      "status": "해결",
+      "opened_at": "2026-09-30"
+    },
+    {
+      "id": "KI-2026-017",
+      "title": "Ubuntu 22.04 커널 5.19 이후 일부 무선 어댑터 미인식",
+      "affects": {
+        "os": ["Ubuntu 22.04"],
+        "model": ["HP Z2 Tower G9"]
+      },
+      "symptom": "설치 직후 무선 네트워크 어댑터가 목록에 잡히지 않음",
+      "workaround": "backport-iwlwifi-dkms 설치 후 재부팅",
+      "status": "조사중",
+      "opened_at": "2026-11-02"
+    },
+    {
+      "id": "KI-2026-023",
+      "title": "ThinkPad T14 Gen4 BIOS 1.32 팬 제어 결함",
+      "affects": {
+        "os": ["Windows 10 22H2", "Windows 11 23H2"],
+        "model": ["ThinkPad T14 Gen4"]
+      },
+      "symptom": "저부하 상태에서도 팬 최대 회전, 하단 발열",
+      "workaround": "BIOS 1.35 이상으로 업데이트",
+      "status": "패치 배포",
+      "opened_at": "2026-11-10"
+    }
+  ]
+}

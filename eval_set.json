@@ -1,0 +1,120 @@
+[
+  {
+    "id": "q01",
+    "question": "크라운치료는 어떤 치료를 말하나요?",
+    "in_policy": true,
+    "gold_pages": [
+      38
+    ],
+    "gold_clause": "제2조의5 \"크라운치료\"의 정의",
+    "other_pages": [
+      123
+    ],
+    "note": ""
+  },
+  {
+    "id": "q02",
+    "question": "충전치료에 쓰이는 아말감은 무엇인가요?",
+    "in_policy": true,
+    "gold_pages": [
+      38
+    ],
+    "gold_clause": "제2조의6 \"충전치료\"의 정의 ②",
+    "other_pages": [],
+    "note": ""
+  },
+  {
+    "id": "q03",
+    "question": "치열교정을 위해 이를 뽑으면 발치치료로 인정되나요?",
+    "in_policy": true,
+    "gold_pages": [
+      38,
+      39
+    ],
+    "gold_clause": "제2조의7 \"발치치료\"의 정의 (제외: 치열교정과정)",
+    "other_pages": [
+      89,
+      155
+    ],
+    "note": ""
+  },
+  {
+    "id": "q04",
+    "question": "유치와 영구치는 어떻게 구분하나요?",
+    "in_policy": true,
+    "gold_pages": [
+      37
+    ],
+    "gold_clause": "제2조의3 \"유치\", \"영구치\" 및 \"치아\"의 정의",
+    "other_pages": [
+      122
+    ],
+    "note": ""
+  },
+  {
+    "id": "q05",
+    "question": "파노라마 촬영 보험금은 1년에 몇 번까지 받을 수 있나요?",
+    "in_policy": true,
+    "gold_pages": [
+      41,
+      44
+    ],
+    "gold_clause": "제3조 제6호 (연간 1회 한도) / 제4조 ⑰ 연간 보장한도 표",
+    "other_pages": [],
+    "note": ""
+  },
+  {
+    "id": "q06",
+    "question": "가입하고 1년 안에 크라운치료를 받으면 보험금이 깎이나요?",
+    "in_policy": true,
+    "gold_pages": [
+      44,
+      45
+    ],
+    "gold_clause": "제4조 ⑱ (최초계약 1년 미만 크라운치료보험금 삭감)",
+    "other_pages": [
+      126
+    ],
+    "note": "⑱이 44쪽 끝에서 시작해 45쪽으로 이어짐"
+  },
+  {
+    "id": "q07",
+    "question": "한 치아에 크라운치료와 충전치료를 동시에 받으면 보험금은 어떻게 지급되나요?",
+    "in_policy": true,
+    "gold_pages": [
+      44
+    ],
+    "gold_clause": "제4조 ⑯ (복합형태 치료: 가장 높은 한 가지 지급)",
+    "other_pages": [],
+    "note": ""
+  },
+  {
+    "id": "q08",
+    "question": "보험금 지급사유에 대해 회사와 합의가 안 되면 어떻게 하나요?",
+    "in_policy": true,
+    "gold_pages": [
+      43
+    ],
+    "gold_clause": "제4조 ⑪ (제3자 의견)",
+    "other_pages": [],
+    "note": ""
+  },
+  {
+    "id": "q09",
+    "question": "임플란트 시술 비용은 1개당 얼마까지 보장되나요?",
+    "in_policy": false,
+    "gold_pages": [],
+    "gold_clause": "",
+    "other_pages": [],
+    "note": "주계약(36~45쪽)에는 없음. 단 policy.pdf 149쪽~ \"특정임플란트치조골이식술치료보장특약A10\"이 있음 — 인덱스 범위 밖"
+  },
+  {
+    "id": "q10",
+    "question": "해외여행 중 휴대품을 도난당하면 보상받을 수 있나요?",
+    "in_policy": false,
+    "gold_pages": [],
+    "gold_clause": "",
+    "other_pages": [],
+    "note": "policy.pdf 전체에 휴대품·해외여행 관련 내용 없음"
+  }
+]

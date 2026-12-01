@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 · IT 요청 서비스</title>
+<style>
+  :root {
+    --ground:#eef1f4; --surface:#fff; --surface-2:#f7f9fa; --ink:#16202b;
+    --ink-soft:#46586a; --ink-faint:#7c8c9b; --rule:#d3dbe2; --rule-soft:#e4eaef;
+    --accent:#0c6d77; --err:#a53a2a;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#0e151d; --surface:#161f29; --surface-2:#1b2631; --ink:#e4ecf2;
+            --ink-soft:#a7b8c6; --ink-faint:#76889a; --rule:#2b3a48; --rule-soft:#22303c;
+            --accent:#4fc3cc; --err:#e38370; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--ground); color:var(--ink); font-family:var(--sans); padding:1.5rem; }
+  .card { width:100%; max-width:26rem; background:var(--surface); border:1px solid var(--rule);
+          border-radius:4px; padding:2rem; }
+  .eyebrow { font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+             color:var(--ink-faint); margin:0; }
+  h1 { font-size:1.5rem; margin:.5rem 0 .4rem; letter-spacing:-.015em; }
+  p.lede { color:var(--ink-soft); font-size:.9rem; margin:0 0 1.5rem; line-height:1.6; }
+  label { display:block; font-family:var(--mono); font-size:.72rem; letter-spacing:.1em;
+          text-transform:uppercase; color:var(--ink-faint); margin-bottom:.4rem; }
+  input { width:100%; padding:.7em .8em; font:inherit; background:var(--surface-2); color:var(--ink);
+          border:1px solid var(--rule); border-radius:2px; font-family:var(--mono); }
+  input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { width:100%; margin-top:1rem; padding:.7em 1em; font-family:var(--mono); font-size:.9rem;
+           background:var(--accent); color:var(--surface); border:1px solid var(--accent);
+           border-radius:2px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .hint { margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--rule-soft);
+          font-size:.8rem; color:var(--ink-faint); line-height:1.7; }
+  .hint code { font-family:var(--mono); background:var(--surface-2); border:1px solid var(--rule-soft);
+               padding:.1em .35em; border-radius:2px; }
+  .msg { margin-top:.8rem; font-size:.84rem; min-height:1.2em; }
+  .msg.err { color:var(--err); }
+  .msg.ok { color:var(--accent); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">IT Helpdesk · Context Engineering</p>
+    <h1>IT 요청 서비스</h1>
+    <p class="lede">사번으로 로그인하면 해당 사번의 자산 데이터만 조회됩니다.
+      입력한 사번이 이후 모든 요청의 상태값이 됩니다.</p>
+
+    <form id="form">
+      <label for="uid">사번 (user id)</label>
+      <input id="uid" inputmode="numeric" autocomplete="off" placeholder="1" value="1" required>
+      <button type="submit" id="go">로그인</button>
+    </form>
+    <p class="msg" id="msg"></p>
+
+    <p class="hint">
+      등록된 사번: <code>1</code> 김민수 / 재무팀 · <code>2</code> 이지은 / 디자인팀<br>
+      비밀번호가 없는 실습용 식별 절차입니다. 인증이 아니므로 실제 서비스에 그대로 쓰지 마세요.
+    </p>
+  </main>
+
+<script>
+(function () {
+  var form = document.getElementById("form");
+  var uid = document.getElementById("uid");
+  var msg = document.getElementById("msg");
+  var go = document.getElementById("go");
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var v = uid.value.trim();
+    if (!v) return;
+    go.disabled = true;
+    msg.className = "msg";
+    msg.textContent = "확인 중…";
+    try {
+      var res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: v })
+      });
+      if (!res.ok) {
+        var err = await res.json().catch(function () { return {}; });
+        throw new Error(err.detail || ("HTTP " + res.status));
+      }
+      var user = await res.json();
+      sessionStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("session_id", "sess_" + Math.random().toString(16).slice(2, 10) + Date.now().toString(16));
+      msg.className = "msg ok";
+      msg.textContent = user.name + " (" + user.dept + ") · 보유 자산 " + user.asset_count + "건";
+      setTimeout(function () { location.href = "/chat"; }, 350);
+    } catch (e2) {
+      msg.className = "msg err";
+      msg.textContent = e2.message;
+      go.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

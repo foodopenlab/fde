@@ -1,0 +1,15 @@
+anthropic==2.14.0
+python-dotenv==1.2.4
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+chromadb==1.5.9
+sentence-transformers==6.3.0
+rank-bm25==0.2.2
+kiwipiepy==0.25.1
+langchain-text-splitters==1.2.0
+docling==2.154.0
+pymupdf==2.2
+pymupdf4llm==2.2
+markitdown==0.1.9
+numpy==2.4.6

@@ -1,0 +1,420 @@
+<title>IT 요청 웹 서비스 — 구현 분석</title>
+<style>
+  :root {
+    --ground:#eef1f4; --surface:#fff; --surface-2:#f7f9fa; --surface-3:#eceff2;
+    --ink:#16202b; --ink-soft:#46586a; --ink-faint:#7c8c9b;
+    --rule:#d3dbe2; --rule-soft:#e4eaef;
+    --accent:#0c6d77; --s1:#25628f; --s2:#0c6d77; --s3:#8a5a12; --s4:#5a4a9c;
+    --ok:#1f7a4d; --warn:#9a6a00; --err:#a53a2a;
+    --mono: ui-monospace,"SF Mono",Menlo,"Cascadia Mono",Consolas,monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    --fs-xs:.72rem; --fs-sm:.84rem; --fs-base:.95rem; --fs-lg:1.1rem; --fs-xl:1.4rem; --fs-2xl:2rem;
+    --sp-1:.35rem; --sp-2:.65rem; --sp-3:1rem; --sp-4:1.5rem; --sp-5:2.25rem; --sp-6:3.25rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#0e151d; --surface:#161f29; --surface-2:#1b2631; --surface-3:#202c38;
+      --ink:#e4ecf2; --ink-soft:#a7b8c6; --ink-faint:#76889a; --rule:#2b3a48; --rule-soft:#22303c;
+      --accent:#4fc3cc; --s1:#79b2dd; --s2:#4fc3cc; --s3:#d9a65c; --s4:#a493e6;
+      --ok:#5cc48c; --warn:#d9a65c; --err:#e38370; }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0e151d; --surface:#161f29; --surface-2:#1b2631; --surface-3:#202c38;
+    --ink:#e4ecf2; --ink-soft:#a7b8c6; --ink-faint:#76889a; --rule:#2b3a48; --rule-soft:#22303c;
+    --accent:#4fc3cc; --s1:#79b2dd; --s2:#4fc3cc; --s3:#d9a65c; --s4:#a493e6;
+    --ok:#5cc48c; --warn:#d9a65c; --err:#e38370;
+  }
+  :root[data-theme="light"] {
+    --ground:#eef1f4; --surface:#fff; --surface-2:#f7f9fa; --surface-3:#eceff2;
+    --ink:#16202b; --ink-soft:#46586a; --ink-faint:#7c8c9b; --rule:#d3dbe2; --rule-soft:#e4eaef;
+    --accent:#0c6d77; --s1:#25628f; --s2:#0c6d77; --s3:#8a5a12; --s4:#5a4a9c;
+    --ok:#1f7a4d; --warn:#9a6a00; --err:#a53a2a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans);
+         font-size:var(--fs-base); line-height:1.65; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:54rem; margin:0 auto; padding:var(--sp-6) var(--sp-4);
+          display:flex; flex-direction:column; gap:var(--sp-6); }
+  .eyebrow { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.14em;
+             text-transform:uppercase; color:var(--ink-faint); margin:0; }
+  h1 { font-size:var(--fs-2xl); line-height:1.2; margin:var(--sp-2) 0 var(--sp-3);
+       letter-spacing:-.015em; text-wrap:balance; }
+  h2 { font-family:var(--mono); font-size:var(--fs-sm); letter-spacing:.12em; text-transform:uppercase;
+       color:var(--ink-soft); margin:0 0 var(--sp-3); padding-bottom:var(--sp-2);
+       border-bottom:1px solid var(--rule); display:flex; align-items:baseline; gap:var(--sp-2); }
+  h2 .n { color:var(--accent); }
+  h2 .hint { font-family:var(--sans); font-size:var(--fs-xs); letter-spacing:0; text-transform:none;
+             color:var(--ink-faint); margin-left:auto; }
+  h3 { font-size:var(--fs-base); margin:var(--sp-4) 0 var(--sp-2); }
+  p { margin:0 0 var(--sp-3); }
+  p:last-child { margin-bottom:0; }
+  .lede { color:var(--ink-soft); max-width:40rem; }
+  section > p, section > .note { max-width:44rem; }
+
+  code.inl { font-family:var(--mono); font-size:.88em; background:var(--surface-2);
+             border:1px solid var(--rule-soft); border-radius:2px; padding:.1em .3em; }
+  .scroller { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:var(--fs-sm); background:var(--surface);
+          border:1px solid var(--rule); }
+  th,td { padding:.5rem var(--sp-2); border-bottom:1px solid var(--rule-soft); text-align:left;
+          vertical-align:top; }
+  thead th { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.08em;
+             text-transform:uppercase; color:var(--ink-faint); white-space:nowrap; }
+  td code, th code { font-family:var(--mono); font-size:.9em; }
+  td.num { font-family:var(--mono); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  caption { caption-side:bottom; text-align:left; font-size:var(--fs-xs); color:var(--ink-faint);
+            padding-top:var(--sp-2); }
+
+  /* 구조 다이어그램 */
+  .arch { display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule);
+          border-radius:3px; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); }
+  .node { background:var(--surface); padding:var(--sp-3); }
+  .node .k { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.08em;
+             text-transform:uppercase; color:var(--ink-faint); }
+  .node .t { font-weight:600; margin-top:.1em; }
+  .node .d { font-size:var(--fs-xs); color:var(--ink-soft); margin-top:.2em; }
+  .node.web { border-top:2px solid var(--s1); }
+  .node.api { border-top:2px solid var(--accent); }
+  .node.state { border-top:2px solid var(--s3); }
+  .node.tools { border-top:2px solid var(--s4); }
+  .node.llm { border-top:2px solid var(--s2); }
+
+  /* 컨텍스트 스택 */
+  .stack { display:flex; flex-direction:column; gap:2px; }
+  .blk { border:1px solid var(--rule); border-left:3px solid var(--rule); border-radius:2px;
+         background:var(--surface); padding:.55rem .75rem; }
+  .blk.cached { border-left-color:var(--ok); background:var(--surface); }
+  .blk.dyn { border-left-color:var(--s3); }
+  .blk .bh { display:flex; align-items:baseline; gap:var(--sp-2); flex-wrap:wrap; }
+  .blk .bn { font-family:var(--mono); font-size:var(--fs-sm); font-weight:600; }
+  .blk .bt { font-family:var(--mono); font-size:var(--fs-xs); color:var(--ink-faint); }
+  .blk .bd { font-size:var(--fs-xs); color:var(--ink-soft); margin-top:.1em; }
+  .blk .tagr { margin-left:auto; font-family:var(--mono); font-size:.65rem; letter-spacing:.06em;
+               text-transform:uppercase; border:1px solid; border-radius:2px; padding:.1em .4em;
+               white-space:nowrap; }
+  .blk.cached .tagr { color:var(--ok); border-color:var(--ok); }
+  .blk.dyn .tagr { color:var(--s3); border-color:var(--s3); }
+  .cutline { display:flex; align-items:center; gap:var(--sp-2); padding:.3rem 0;
+             font-family:var(--mono); font-size:var(--fs-xs); color:var(--accent); }
+  .cutline::before, .cutline::after { content:""; height:1px; background:var(--accent); flex:1; opacity:.5; }
+
+  /* 타임라인 */
+  .tl { display:flex; flex-direction:column; gap:0; }
+  .ev { display:flex; gap:var(--sp-3); padding:.45rem 0; border-top:1px solid var(--rule-soft); }
+  .ev:first-child { border-top:0; }
+  .ev .w { font-family:var(--mono); font-size:var(--fs-xs); color:var(--ink-faint);
+           min-width:6.5rem; flex:none; padding-top:.15em; }
+  .ev .b { flex:1; min-width:0; }
+  .ev .b b { font-weight:600; }
+  .ev .b .d { font-size:var(--fs-xs); color:var(--ink-soft); }
+  .ev code { font-family:var(--mono); font-size:.85em; color:var(--accent); }
+
+  /* 캐시 바 */
+  .cbar { display:flex; height:16px; border:1px solid var(--rule); border-radius:2px;
+          overflow:hidden; background:var(--surface-2); margin:.3rem 0 .2rem; }
+  .cbar i { display:block; height:100%; }
+  .cbar i.read { background:var(--ok); }
+  .cbar i.fresh { background:var(--s3); }
+  .cbar i.write { background:var(--warn); opacity:.55; }
+  .clegend { display:flex; gap:var(--sp-3); font-family:var(--mono); font-size:var(--fs-xs);
+             color:var(--ink-faint); flex-wrap:wrap; }
+  .sw { display:inline-block; width:8px; height:8px; border-radius:1px; margin-right:.3em; }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:1px;
+           background:var(--rule); border:1px solid var(--rule); border-radius:3px; overflow:hidden; }
+  .stat { background:var(--surface); padding:var(--sp-3); }
+  .stat .k { font-family:var(--mono); font-size:var(--fs-xs); letter-spacing:.08em;
+             text-transform:uppercase; color:var(--ink-faint); }
+  .stat .v { font-family:var(--mono); font-size:var(--fs-xl); font-variant-numeric:tabular-nums;
+             letter-spacing:-.02em; margin-top:.1em; }
+  .stat .v.good { color:var(--ok); }
+  .stat .n { font-size:var(--fs-xs); color:var(--ink-soft); }
+
+  .note { border-left:2px solid var(--s3); padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);
+          color:var(--ink-soft); font-size:var(--fs-sm); }
+  .note strong { color:var(--ink); }
+  .warnbox { border-left:2px solid var(--err); padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);
+             color:var(--ink-soft); font-size:var(--fs-sm); }
+  .warnbox strong { color:var(--ink); }
+  ul.clean { margin:0; padding-left:1.1rem; }
+  ul.clean li { margin-bottom:.3rem; }
+  pre { margin:var(--sp-2) 0 0; padding:var(--sp-2); background:var(--surface-3);
+        border:1px solid var(--rule-soft); border-radius:2px; font-family:var(--mono);
+        font-size:var(--fs-xs); line-height:1.55; overflow-x:auto; color:var(--ink-soft); }
+  @media (max-width:36rem) {
+    .wrap { padding:var(--sp-5) var(--sp-3); gap:var(--sp-5); }
+    .ev { flex-direction:column; gap:.1rem; }
+    .ev .w { min-width:0; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">FastAPI · Anthropic API · Context Engineering</p>
+    <h1>IT 요청 웹 서비스 구현 분석</h1>
+    <p class="lede">
+      사번으로 로그인하면 그 사번의 자산만 조회하는 멀티턴 헬프데스크입니다.
+      한 번의 사용자 발화가 네 번의 모델 호출을 거치고, 마지막 호출은 최대 6라운드의
+      도구 루프를 돕니다.
+      이 문서는 그 경로에서 <strong>무엇이 캐시되고 무엇이 매번 새로 가는지</strong>를
+      블록 단위로 정리한 것입니다.
+    </p>
+  </header>
+
+  <section>
+    <h2><span class="n">01</span> 전체 구조</h2>
+    <div class="arch">
+      <div class="node web"><div class="k">Client</div><div class="t">웹 화면</div>
+        <div class="d">login.html → chat.html · SSE 수신 · user_id / session_id 보관</div></div>
+      <div class="node api"><div class="k">Server</div><div class="t">FastAPI</div>
+        <div class="d">app.py · 컨텍스트 조립 · 4단계 오케스트레이션 · request_id 로그</div></div>
+      <div class="node state"><div class="k">State</div><div class="t">세션 메모리</div>
+        <div class="d">slots · facts · turns — 프로세스 메모리에 보관</div></div>
+      <div class="node tools"><div class="k">Local tools</div><div class="t">users_db.json</div>
+        <div class="d">자산 6건(사번1 4 · 사번2 2) · 알려진 장애 4건 · user_id 로 스코프</div></div>
+      <div class="node llm"><div class="k">Model</div><div class="t">Anthropic API</div>
+        <div class="d">claude-haiku-5-5 · 단계별 1호출 + 도구 루프</div></div>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>모델은 DB를 보지 않습니다.</strong> 자산 조회는 전부 도구 호출을 거치고,
+      도구 실행 함수가 <code class="inl">user_id</code>로 스코프되므로 남의 자산번호를 물어도
+      <code class="inl">found:false</code>가 돌아갑니다. 권한 경계가 프롬프트가 아니라
+      코드에 있습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span> 요청 수명주기 <span class="hint">POST /api/chat 한 번의 내부</span></h2>
+    <div class="tl">
+      <div class="ev"><div class="w">SSE request</div><div class="b">
+        <b>request_id 발급</b><div class="d">동적 서픽스 전문과 정적 프리픽스 크기를 함께 내려보냄 — 화면의 컨텍스트 패널이 이걸 그린다</div></div></div>
+      <div class="ev"><div class="w">stage 1</div><div class="b">
+        <b>문의 분류</b> <code>### 5. 분류</code><div class="d">장애 / 권한 / 사용법 / 기타 / 빈값. 이후 단계의 가중 해석에 쓰임</div></div></div>
+      <div class="ev"><div class="w">stage 2</div><div class="b">
+        <b>정보 추출</b> <code>### 5. 추출 결과</code><div class="d">asset_id · os · 증상 → <code>없음</code>이 아닌 값만 slots 에 병합</div></div></div>
+      <div class="ev"><div class="w">stage 3</div><div class="b">
+        <b>품질 채점</b> <code>### 5. 점수표</code><div class="d">M1–M5 합계 0–10 · 보완 요청 항목은 4단계 되묻기 재료로 전달</div></div></div>
+      <div class="ev"><div class="w">stage 4</div><div class="b">
+        <b>자산 조회 + 응답</b> <span style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--s4)">tools 포함</span>
+        <div class="d">stop_reason = tool_use 인 동안 루프(최대 6회). 도구 결과를 tool_result 로 되돌려 최종 대화체 답변 생성</div></div></div>
+      <div class="ev"><div class="w">SSE tool ×N</div><div class="b">
+        <b>도구 호출 중계</b><div class="d">name · input · 반환 JSON 전문을 그대로 화면에 전달</div></div></div>
+      <div class="ev"><div class="w">SSE done</div><div class="b">
+        <b>답변 · 누적 토큰 · slots · facts</b><div class="d">턴 기록을 서버 세션에 append. 이때부터 다음 턴의 <code>최근 대화</code>에 포함</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span> 컨텍스트 조립 순서 <span class="hint">이 순서가 캐시 적중을 결정</span></h2>
+    <p>API 렌더 순서는 <code class="inl">tools</code> → <code class="inl">system</code> → <code class="inl">messages</code> 입니다.
+      캐시는 프리픽스 일치이므로 <strong>앞쪽이 한 바이트라도 바뀌면 뒤쪽 전부가 무효</strong>가 됩니다.
+      그래서 변하지 않는 것만 앞에 두고, 턴마다 달라지는 값은 전부 뒤로 밀었습니다.</p>
+
+    <div class="stack">
+      <div class="blk cached"><div class="bh"><span class="bn">tools[]</span>
+        <span class="bt">모듈 상수 · 4단계에만</span><span class="tagr">정적</span></div>
+        <div class="bd">3개 도구 정의. 유저별로 바뀌지 않음 — 스코프는 실행 함수 쪽에서 처리</div></div>
+      <div class="blk cached"><div class="bh"><span class="bn">system[0]</span>
+        <span class="bt">단계별 RULES + CHAT_ADDENDUM</span><span class="tagr">정적 · cache_control</span></div>
+        <div class="bd">규칙 · 출력 형식 5섹션 · few-shot · 멀티턴 입력 규약. 날짜·유저·세션 값이 하나도 없음</div></div>
+      <div class="cutline">cache_control: ephemeral — 여기까지가 캐시 경계</div>
+      <div class="blk dyn"><div class="bh"><span class="bn">앞 단계 산출물</span>
+        <span class="bt">&lt;분류&gt; &lt;추출&gt; &lt;채점&gt;</span><span class="tagr">동적</span></div>
+        <div class="bd">2·3·4단계에만 붙음. 같은 턴 안에서 앞 단계가 만든 값</div></div>
+      <div class="blk dyn"><div class="bh"><span class="bn">&lt;확정 상태&gt;</span>
+        <span class="bt">slots</span><span class="tagr">동적</span></div>
+        <div class="bd">이전 턴까지 확정된 asset_id · os · 증상</div></div>
+      <div class="blk dyn"><div class="bh"><span class="bn">&lt;조회 사실&gt;</span>
+        <span class="bt">facts · 최대 6건</span><span class="tagr">동적</span></div>
+        <div class="bd">도구로 확인된 사실만 한 줄로 압축. 원본 JSON은 보내지 않음</div></div>
+      <div class="blk dyn"><div class="bh"><span class="bn">&lt;최근 대화&gt;</span>
+        <span class="bt">최근 3턴 · 상담원 발화 220자 절단</span><span class="tagr">동적</span></div>
+        <div class="bd">전체 이력은 서버에만 — 매 턴 전송량이 턴 수에 비례해 늘지 않음</div></div>
+      <div class="blk dyn"><div class="bh"><span class="bn">&lt;문의&gt;</span>
+        <span class="bt">이번 턴 사용자 발화</span><span class="tagr">동적</span></div>
+        <div class="bd">가장 마지막. 이 블록만 바뀌면 앞의 캐시는 전부 유지됨</div></div>
+    </div>
+
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>멀티턴 규약을 정적 쪽에 둔 이유.</strong> "&lt;문의&gt;가 짧은 보충 발화일 수 있으니
+      &lt;확정 상태&gt;와 합쳐 하나의 요청으로 보라"는 지시는 매 턴 동일합니다. 동적 서픽스에 넣으면
+      지시문이 캐시 밖으로 나가므로, 정적 프리픽스(<code class="inl">CHAT_ADDENDUM</code>)에 붙여
+      캐시 안쪽에 두었습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span> 프리픽스 캐싱 — 실측</h2>
+    <p>같은 세션의 1턴과 2턴, 그리고 <strong>다른 사용자의 첫 턴</strong>을 측정했습니다.
+      단위는 토큰이며 한 턴(4호출) 누적치입니다.</p>
+
+    <h3>1턴 — 캐시 기록</h3>
+    <div class="cbar"><i class="read" style="width:11%"></i><i class="fresh" style="width:10%"></i><i class="write" style="width:79%"></i></div>
+    <div class="clegend">
+      <span><span class="sw" style="background:var(--ok)"></span>cache_read 1,757</span>
+      <span><span class="sw" style="background:var(--s3)"></span>input 1,623</span>
+      <span><span class="sw" style="background:var(--warn);opacity:.55"></span>cache_write 11,343</span>
+    </div>
+
+    <h3>2턴 — 전량 캐시 적중</h3>
+    <div class="cbar"><i class="read" style="width:78%"></i><i class="fresh" style="width:22%"></i></div>
+    <div class="clegend">
+      <span><span class="sw" style="background:var(--ok)"></span>cache_read 14,857</span>
+      <span><span class="sw" style="background:var(--s3)"></span>input 4,122</span>
+      <span>cache_write 0</span>
+    </div>
+
+    <h3>다른 사용자(사번 2)의 첫 턴</h3>
+    <div class="cbar"><i class="read" style="width:90%"></i><i class="fresh" style="width:10%"></i></div>
+    <div class="clegend">
+      <span><span class="sw" style="background:var(--ok)"></span>cache_read 13,100</span>
+      <span><span class="sw" style="background:var(--s3)"></span>input 1,479</span>
+      <span>cache_write 0</span>
+    </div>
+
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>세 번째 막대가 설계의 증거입니다.</strong> 새 사용자·새 세션의 <em>첫</em> 요청인데도
+      캐시를 전량 읽습니다. 정적 프리픽스에 유저 데이터가 한 글자도 없기 때문입니다.
+      만약 시스템 프롬프트에 "사용자: 김민수(재무팀)" 한 줄만 넣었다면 이 값은 0이 되고,
+      사용자 수만큼 별도 캐시가 생깁니다.
+    </p>
+
+    <h3>캐시를 깨뜨리는 것들</h3>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>행위</th><th>결과</th><th>이 코드에서의 회피</th></tr></thead>
+        <tbody>
+          <tr><td>시스템 프롬프트에 현재 시각·요청 ID 삽입</td><td>매 요청 전부 무효</td><td>동적 값은 전부 user 메시지로</td></tr>
+          <tr><td>유저명·부서를 시스템 프롬프트에 주입</td><td>유저별로 캐시 분리</td><td>도구 반환값으로만 전달</td></tr>
+          <tr><td>도구 배열을 유저별로 생성</td><td><code>tools</code>가 맨 앞이라 전부 무효</td><td><code>TOOLS</code> 모듈 상수 고정, 실행만 스코프</td></tr>
+          <tr><td>단계 프롬프트를 문자열 포맷으로 조립</td><td>미세한 차이로 적중 실패</td><td><code>STATIC</code> 딕셔너리에 1회 결합 후 재사용</td></tr>
+          <tr><td>모델 ID 변경</td><td>캐시는 모델 단위</td><td><code>MODEL</code> 상수 단일화</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span> 프롬프트 체인 순서</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>#</th><th>단계</th><th>정적 프리픽스 출처</th><th class="num">chars</th><th>동적으로 덧붙는 것</th><th>파싱 대상</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>문의 분류</td><td><code>llm_cls_v2.SYSTEM_PROMPT</code></td><td class="num">2,559</td><td>—</td><td><code>### 5. 분류</code></td></tr>
+          <tr><td>2</td><td>정보 추출</td><td><code>llm_extract_v2.EXTRACT_SYSTEM_PROMPT</code></td><td class="num">3,093</td><td><code>&lt;분류&gt;</code></td><td><code>### 5. 추출 결과</code></td></tr>
+          <tr><td>3</td><td>품질 채점</td><td><code>llm_scoring_v2.SCORING_SYSTEM_PROMPT</code></td><td class="num">4,468</td><td><code>&lt;분류&gt; &lt;추출&gt;</code></td><td><code>### 5. 점수표</code> · <code>### 4. 보완 요청</code></td></tr>
+          <tr><td>4</td><td>자산 조회 + 응답</td><td><code>app.ANSWER_PROMPT</code></td><td class="num">1,094</td><td><code>&lt;분류&gt; &lt;추출&gt; &lt;채점&gt;</code></td><td>최종 텍스트 (섹션 없음)</td></tr>
+        </tbody>
+        <caption>chars 는 CHAT_ADDENDUM 결합 후 길이. 1–3단계는 기존 v2 프롬프트를 import 해 재사용하므로 복사본이 없다.</caption>
+      </table>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>4단계만 출력 형식이 다릅니다.</strong> 1–3단계는 기계가 파싱할 5섹션 마크다운을 내지만,
+      4단계는 사람이 읽을 대화체 5문장 이내로 냅니다. 같은 체인 안에서 소비자가 다르기 때문입니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span> 로컬 도구와 유저 스코프</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>도구</th><th>input_schema</th><th>스코프</th><th>호출 시점</th></tr></thead>
+        <tbody>
+          <tr><td><code>list_my_assets</code></td><td><code>{}</code></td><td><code>DB.assets[user_id]</code></td><td>자산번호를 모를 때 먼저</td></tr>
+          <tr><td><code>lookup_asset</code></td><td><code>{ asset_id }</code></td><td><code>DB.assets[user_id]</code> 안에서만 매칭</td><td>자산번호를 알 때 1순위</td></tr>
+          <tr><td><code>lookup_known_issues</code></td><td><code>{ os?, model? }</code></td><td>전사 공통</td><td><code>lookup_asset</code> 이 준 os·model 로 2-hop</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:var(--sp-3)">
+      2-hop 이 핵심입니다. 원문에 OS가 없어도 <code class="inl">lookup_asset</code>이 돌려준
+      정확한 OS·모델로 장애를 다시 조회하므로, 추출 단계만으로는 닿지 못하는 건을 찾습니다.
+      반대로 <code class="inl">lookup_known_issues</code>의 매칭은 OS <em>또는</em> 모델 일치라
+      느슨해서 무관한 건이 섞여 나옵니다 — 걸러내는 책임은 모델 프롬프트에 남겨뒀습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span> STATE와 단기기억</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>항목</th><th>보관</th><th>전송</th><th>상한</th></tr></thead>
+        <tbody>
+          <tr><td><code>turns</code> 전체 대화</td><td>서버 세션</td><td>최근 3턴만 요약</td><td>상담원 발화 220자 절단</td></tr>
+          <tr><td><code>slots</code> 확정 상태</td><td>서버 세션</td><td>매 턴 전량</td><td>asset_id · os · 증상</td></tr>
+          <tr><td><code>facts</code> 조회 사실</td><td>서버 세션</td><td>매 턴 전량</td><td>최근 6건, 중복 제거</td></tr>
+          <tr><td><code>LOGS[request_id]</code></td><td>서버 메모리</td><td>전송 안 함</td><td>조회는 <code>/api/logs/{id}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>전송량이 턴 수에 비례하지 않습니다.</strong> 대화가 20턴이 되어도 모델에 가는 이력은
+      최근 3턴 + 압축된 사실 몇 줄입니다. 대신 오래된 맥락은 slots·facts 로 승격되지 않으면
+      사라집니다 — 긴 상담에서 10턴 전 언급을 다시 꺼내야 한다면 이 설계로는 부족합니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">08</span> SSE 이벤트와 API</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>이벤트</th><th>필드</th><th>화면에서의 쓰임</th></tr></thead>
+        <tbody>
+          <tr><td><code>request</code></td><td>request_id · suffix · static_chars</td><td>컨텍스트 패널 · 로그 연결</td></tr>
+          <tr><td><code>stage_start</code></td><td>stage · label</td><td>"처리 중" 표시 전환</td></tr>
+          <tr><td><code>stage_done</code></td><td>ms · usage · summary · output</td><td>단계 카드 · 토큰 · 출력 전문</td></tr>
+          <tr><td><code>tool</code></td><td>name · input · output</td><td>도구 호출 목록 · 반환 JSON</td></tr>
+          <tr><td><code>done</code></td><td>answer · usage_total · slots · facts</td><td>말풍선 · 캐시 막대 · STATE</td></tr>
+          <tr><td><code>error</code></td><td>request_id · message</td><td>실패 표시 (단계 카드 err)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre>GET  /                      로그인 화면
+GET  /chat                  상담 화면
+POST /api/login             {user_id} → 사용자 + 보유 자산 수
+GET  /api/me/{user_id}      사용자 + 자산 목록
+POST /api/chat              {user_id, session_id, message} → SSE 스트림
+GET  /api/session/{sid}     slots · facts · 전체 turns
+GET  /api/logs/{request_id} 단계별 ms · 토큰 · 도구 호출 · 동적 서픽스 전문</pre>
+  </section>
+
+  <section>
+    <h2><span class="n">09</span> 검증 결과</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">멀티턴 보충</div><div class="v good">OK</div>
+        <div class="n">"자산번호는 NB-20231045 입니다" 단독 발화를 slots·대화와 합쳐 재분석</div></div>
+      <div class="stat"><div class="k">유저 격리</div><div class="v good">OK</div>
+        <div class="n">사번 2가 사번 1 자산 조회 → found=false</div></div>
+      <div class="stat"><div class="k">2턴 캐시 적중</div><div class="v good">14,857</div>
+        <div class="n">cache_write 0 · 전량 재사용</div></div>
+      <div class="stat"><div class="k">증상 판별</div><div class="v good">OK</div>
+        <div class="n">OS만 겹치는 KI-2026-021 기각, KI-2026-023 채택</div></div>
+      <div class="stat"><div class="k">한 턴 소요</div><div class="v">18.9s</div>
+        <div class="n">분류 2.5 · 추출 2.4 · 채점 7.1 · 응답 6.9초</div></div>
+      <div class="stat"><div class="k">한 턴 출력</div><div class="v">3,985</div>
+        <div class="n">output 토큰 · 4단계 합계</div></div>
+    </div>
+    <p class="note" style="margin-top:var(--sp-3)">
+      <strong>채점 단계가 가장 느립니다</strong>(7초, 전체의 37%). 루브릭 M1–M5를 각각 근거 인용과
+      함께 서술하기 때문입니다. 사용자에게 보이는 값은 합계 점수와 보완 요청 항목뿐이므로,
+      대화 품질만 놓고 보면 이 단계를 비동기로 빼거나 생략하는 선택지가 있습니다.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span> 한계</h2>
+    <p class="warnbox">
+      <strong>로그인은 인증이 아닙니다.</strong> 비밀번호·토큰 검증이 없어 사번만 알면 그 사번으로
+      들어갑니다. 유저 격리는 "다른 사용자의 데이터가 섞이지 않는다"까지만 보장하며,
+      사칭은 막지 못합니다. 실습 범위를 넘기면 인증을 반드시 붙여야 합니다.
+    </p>
+    <ul class="clean" style="margin-top:var(--sp-3)">
+      <li><strong>상태가 프로세스 메모리에 있습니다.</strong> 서버를 재시작하면 세션·로그가 사라집니다.</li>
+      <li><strong>한 턴에 4회 호출.</strong> 지금까지 만든 단계를 전부 적용한 결과이며, 대화형 UX 기준으로는 느립니다.</li>
+      <li><strong>추출된 os 가 뭉개질 수 있습니다.</strong> "윈도우 (버전 미확인)" 같은 값이 slots 에 남습니다. 최종 답변은 DB 값을 쓰므로 결과는 맞지만, slots 를 도구 확인값으로 덮어쓰는 편이 깔끔합니다.</li>
+      <li><strong>캐시 TTL 5분.</strong> 유휴가 길면 다음 요청은 다시 cache_write 를 치릅니다. 트래픽이 성기면 1시간 TTL 또는 사전 워밍이 필요합니다.</li>
+      <li><strong>알려진 장애 매칭이 느슨합니다.</strong> OS 또는 모델 일치라, 걸러내기를 모델에 의존합니다.</li>
+    </ul>
+  </section>
+
+</div>

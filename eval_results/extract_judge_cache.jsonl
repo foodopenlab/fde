@@ -1,0 +1,7 @@
+{"inquiry": "MB-7023 맥북에서 macOS 14.5로 업데이트한 뒤 외부 모니터가 인식되지 않습니다", "pred": "으로는", "ok": false, "judge_raw": "오답"}
+{"inquiry": "회의실 공용 태블릿 화면이 깨져서 보입니다", "pred": "뿐입니다", "ok": false, "judge_raw": "오답"}
+{"inquiry": "MB-7023 맥북에서 macOS 14.5로 업데이트한 뒤 외부 모니터가 인식되지 않습니다", "pred": "해당 맥북에서", "ok": false, "judge_raw": "오답"}
+{"inquiry": "컴퓨터가 말을 안 듣습니다", "pred": "컴퓨터가 명령에 반응하지 않음", "ok": true, "judge_raw": "정답"}
+{"inquiry": "노트북이 너무 느립니다. 윈도우 쓰고 있고 자산번호는 모르겠습니다", "pred": "노트북 속도 저하", "ok": true, "judge_raw": "정답"}
+{"inquiry": "화면이 자꾸 꺼집니다", "pred": "뿐입니다", "ok": false, "judge_raw": "오답"}
+{"inquiry": "화면이 자꾸 꺼집니다", "pred": "만 언급되어 있습니다", "ok": false, "judge_raw": "오답"}
