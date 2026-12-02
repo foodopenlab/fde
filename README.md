@@ -28,6 +28,12 @@ Anthropic API(Claude Haiku 5.5)로 진행한 FDE 실습 과제 모음입니다.
 | 근거 기반 답변 | `answer.py`, `answer_review.py` |
 | 평가 v1 | `eval_rag.py` → `eval_report.html` |
 | 평가 v2 (랜덤 100쪽 · 40문항) | `eval2_*.py` → `eval2/report/` |
+
+### 3. 보험 약관 RAG 검색 대회 (`contest/`)
+
+질문 250개의 근거 passage Top-5를 찾는 대회. 최종 MRR@5 0.9823 (공식 Baseline 0.5321).
+파이프라인과 실행 방법은 [contest/README.md](contest/README.md), 제출별 기록은 [contest/RUN_LOG.md](contest/RUN_LOG.md), 발표 초안은 [contest/PRESENTATION.md](contest/PRESENTATION.md).
+최종 근거 인용 단계만 Claude Sonnet 5.5를 쓰고(사용자 허락), 나머지 LLM 호출은 Haiku 5.5.
 | 검색 데모 서버 | `server.py` |
 
 ## 실행 방법
