@@ -39,3 +39,6 @@ contest/*.json
 contest/*.jsonl
 contest/*.html
 contest/build_real_dev.py
+
+# 챗봇 평가 결과 (대회 질문 포함 → 레포에 올리지 않음)
+chatbot/eval_out/
